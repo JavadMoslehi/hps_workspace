@@ -1,0 +1,34 @@
+cat << 'EOF' > .gitignore
+# Build & Compile outputs
+Debug/
+Release/
+build/
+out/
+cmake-build-*/
+
+# Binaries & Objects
+*.o
+*.obj
+*.d
+*.a
+*.lib
+*.so
+*.dll
+*.dylib
+*.exe
+*.out
+*.elf
+*.map
+
+# Eclipse, IDEs & OS
+.metadata/
+.settings/
+.vscode/
+.idea/
+*.log
+*.tmp
+*.bak
+.lock
+.DS_Store
+Thumbs.db
+EOF

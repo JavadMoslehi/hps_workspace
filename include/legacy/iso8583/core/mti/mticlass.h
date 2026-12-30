@@ -1,0 +1,19 @@
+#pragma once
+#ifdef __cplusplus
+extern "C" {
+#endif
+typedef enum {
+	MTICLASS_0= 0x0,
+	MTICLASS_AUTHORIZATION = 0x1,
+	MTICLASS_FINANCIAL= 0x2,
+	MTICLASS_FILE_ACTION= 0x3,
+	MTICLASS_REVERSAL= 0x4,
+	MTICLASS_RECONCILIATION= 0x5,
+	MTICLASS_ADMINISTRATIVE= 0x6,
+	MTICLASS_FEE_COLLOCTION= 0x7,
+	MTICLASS_NETWORK_MANAGEMENT= 0x8,
+	MTICLASS_9= 0x9,
+} mticlass_t;
+#ifdef __cplusplus
+}
+#endif

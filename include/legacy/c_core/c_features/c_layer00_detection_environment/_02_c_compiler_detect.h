@@ -1,0 +1,205 @@
+#ifndef _02_C_COMPILER_DETECT_H_
+#define _02_C_COMPILER_DETECT_H_
+
+/*
+ * Compiler detection.
+ *
+ * Exposes boolean macros:
+ *   C_COMPILER_CLANG
+ *   C_COMPILER_GCC
+ *   C_COMPILER_MSVC
+ *   C_COMPILER_ICC
+ *   C_COMPILER_IAR
+ *   C_COMPILER_ARMCC
+ *   C_COMPILER_ARMCLANG
+ *   C_COMPILER_TINYC
+ *   C_COMPILER_UNKNOWN
+ *
+ * Exposes version helpers where meaningful:
+ *   C_COMPILER_VERSION_MAJOR
+ *   C_COMPILER_VERSION_MINOR
+ *   C_COMPILER_VERSION_PATCH
+ */
+
+#define C_COMPILER_CLANG     0
+#define C_COMPILER_GCC       0
+#define C_COMPILER_MSVC      0
+#define C_COMPILER_ICC       0
+#define C_COMPILER_IAR       0
+#define C_COMPILER_ARMCC     0
+#define C_COMPILER_ARMCLANG  0
+#define C_COMPILER_TINYC     0
+#define C_COMPILER_UNKNOWN   0
+
+#define C_COMPILER_VERSION_MAJOR 0
+#define C_COMPILER_VERSION_MINOR 0
+#define C_COMPILER_VERSION_PATCH 0
+
+#undef C_COMPILER_CLANG
+#undef C_COMPILER_GCC
+#undef C_COMPILER_MSVC
+#undef C_COMPILER_ICC
+#undef C_COMPILER_IAR
+#undef C_COMPILER_ARMCC
+#undef C_COMPILER_ARMCLANG
+#undef C_COMPILER_TINYC
+#undef C_COMPILER_UNKNOWN
+
+#undef C_COMPILER_VERSION_MAJOR
+#undef C_COMPILER_VERSION_MINOR
+#undef C_COMPILER_VERSION_PATCH
+
+#if defined(__clang__)
+#  define C_COMPILER_CLANG 1
+#  define C_COMPILER_GCC 0
+#  define C_COMPILER_MSVC 0
+#  define C_COMPILER_ICC 0
+#  define C_COMPILER_IAR 0
+#  define C_COMPILER_ARMCC 0
+#  define C_COMPILER_ARMCLANG 0
+#  define C_COMPILER_TINYC 0
+#  define C_COMPILER_UNKNOWN 0
+#  define C_COMPILER_VERSION_MAJOR __clang_major__
+#  define C_COMPILER_VERSION_MINOR __clang_minor__
+#  define C_COMPILER_VERSION_PATCH __clang_patchlevel__
+
+#elif defined(__ICC) || defined(__INTEL_COMPILER)
+#  define C_COMPILER_CLANG 0
+#  define C_COMPILER_GCC 0
+#  define C_COMPILER_MSVC 0
+#  define C_COMPILER_ICC 1
+#  define C_COMPILER_IAR 0
+#  define C_COMPILER_ARMCC 0
+#  define C_COMPILER_ARMCLANG 0
+#  define C_COMPILER_TINYC 0
+#  define C_COMPILER_UNKNOWN 0
+#  if defined(__INTEL_COMPILER)
+#    define C_COMPILER_VERSION_MAJOR (__INTEL_COMPILER / 100)
+#    define C_COMPILER_VERSION_MINOR (__INTEL_COMPILER % 100)
+#    define C_COMPILER_VERSION_PATCH 0
+#  else
+#    define C_COMPILER_VERSION_MAJOR 0
+#    define C_COMPILER_VERSION_MINOR 0
+#    define C_COMPILER_VERSION_PATCH 0
+#  endif
+
+#elif defined(__IAR_SYSTEMS_ICC__) || defined(__ICCARM__) || defined(__ICCRX__) || defined(__ICAVR__)
+#  define C_COMPILER_CLANG 0
+#  define C_COMPILER_GCC 0
+#  define C_COMPILER_MSVC 0
+#  define C_COMPILER_ICC 0
+#  define C_COMPILER_IAR 1
+#  define C_COMPILER_ARMCC 0
+#  define C_COMPILER_ARMCLANG 0
+#  define C_COMPILER_TINYC 0
+#  define C_COMPILER_UNKNOWN 0
+#  if defined(__VER__)
+#    define C_COMPILER_VERSION_MAJOR (__VER__ / 1000000)
+#    define C_COMPILER_VERSION_MINOR ((__VER__ / 1000) % 1000)
+#    define C_COMPILER_VERSION_PATCH (__VER__ % 1000)
+#  else
+#    define C_COMPILER_VERSION_MAJOR 0
+#    define C_COMPILER_VERSION_MINOR 0
+#    define C_COMPILER_VERSION_PATCH 0
+#  endif
+
+#elif defined(__ARMCOMPILER_VERSION)
+#  define C_COMPILER_CLANG 0
+#  define C_COMPILER_GCC 0
+#  define C_COMPILER_MSVC 0
+#  define C_COMPILER_ICC 0
+#  define C_COMPILER_IAR 0
+#  define C_COMPILER_ARMCC 0
+#  define C_COMPILER_ARMCLANG 1
+#  define C_COMPILER_TINYC 0
+#  define C_COMPILER_UNKNOWN 0
+#  define C_COMPILER_VERSION_MAJOR (__ARMCOMPILER_VERSION / 1000000)
+#  define C_COMPILER_VERSION_MINOR ((__ARMCOMPILER_VERSION / 10000) % 100)
+#  define C_COMPILER_VERSION_PATCH (__ARMCOMPILER_VERSION % 10000)
+
+#elif defined(__CC_ARM)
+#  define C_COMPILER_CLANG 0
+#  define C_COMPILER_GCC 0
+#  define C_COMPILER_MSVC 0
+#  define C_COMPILER_ICC 0
+#  define C_COMPILER_IAR 0
+#  define C_COMPILER_ARMCC 1
+#  define C_COMPILER_ARMCLANG 0
+#  define C_COMPILER_TINYC 0
+#  define C_COMPILER_UNKNOWN 0
+#  if defined(__ARMCC_VERSION)
+#    define C_COMPILER_VERSION_MAJOR (__ARMCC_VERSION / 1000000)
+#    define C_COMPILER_VERSION_MINOR ((__ARMCC_VERSION / 10000) % 100)
+#    define C_COMPILER_VERSION_PATCH (__ARMCC_VERSION % 10000)
+#  else
+#    define C_COMPILER_VERSION_MAJOR 0
+#    define C_COMPILER_VERSION_MINOR 0
+#    define C_COMPILER_VERSION_PATCH 0
+#  endif
+
+#elif defined(_MSC_VER)
+#  define C_COMPILER_CLANG 0
+#  define C_COMPILER_GCC 0
+#  define C_COMPILER_MSVC 1
+#  define C_COMPILER_ICC 0
+#  define C_COMPILER_IAR 0
+#  define C_COMPILER_ARMCC 0
+#  define C_COMPILER_ARMCLANG 0
+#  define C_COMPILER_TINYC 0
+#  define C_COMPILER_UNKNOWN 0
+#  define C_COMPILER_VERSION_MAJOR (_MSC_VER / 100)
+#  define C_COMPILER_VERSION_MINOR (_MSC_VER % 100)
+#  if defined(_MSC_FULL_VER)
+#    define C_COMPILER_VERSION_PATCH (_MSC_FULL_VER % 100000)
+#  else
+#    define C_COMPILER_VERSION_PATCH 0
+#  endif
+
+#elif defined(__GNUC__)
+#  define C_COMPILER_CLANG 0
+#  define C_COMPILER_GCC 1
+#  define C_COMPILER_MSVC 0
+#  define C_COMPILER_ICC 0
+#  define C_COMPILER_IAR 0
+#  define C_COMPILER_ARMCC 0
+#  define C_COMPILER_ARMCLANG 0
+#  define C_COMPILER_TINYC 0
+#  define C_COMPILER_UNKNOWN 0
+#  define C_COMPILER_VERSION_MAJOR __GNUC__
+#  define C_COMPILER_VERSION_MINOR __GNUC_MINOR__
+#  if defined(__GNUC_PATCHLEVEL__)
+#    define C_COMPILER_VERSION_PATCH __GNUC_PATCHLEVEL__
+#  else
+#    define C_COMPILER_VERSION_PATCH 0
+#  endif
+
+#elif defined(__TINYC__)
+#  define C_COMPILER_CLANG 0
+#  define C_COMPILER_GCC 0
+#  define C_COMPILER_MSVC 0
+#  define C_COMPILER_ICC 0
+#  define C_COMPILER_IAR 0
+#  define C_COMPILER_ARMCC 0
+#  define C_COMPILER_ARMCLANG 0
+#  define C_COMPILER_TINYC 1
+#  define C_COMPILER_UNKNOWN 0
+#  define C_COMPILER_VERSION_MAJOR 0
+#  define C_COMPILER_VERSION_MINOR 0
+#  define C_COMPILER_VERSION_PATCH 0
+
+#else
+#  define C_COMPILER_CLANG 0
+#  define C_COMPILER_GCC 0
+#  define C_COMPILER_MSVC 0
+#  define C_COMPILER_ICC 0
+#  define C_COMPILER_IAR 0
+#  define C_COMPILER_ARMCC 0
+#  define C_COMPILER_ARMCLANG 0
+#  define C_COMPILER_TINYC 0
+#  define C_COMPILER_UNKNOWN 1
+#  define C_COMPILER_VERSION_MAJOR 0
+#  define C_COMPILER_VERSION_MINOR 0
+#  define C_COMPILER_VERSION_PATCH 0
+#endif
+
+#endif /* _02_C_COMPILER_DETECT_H_ */

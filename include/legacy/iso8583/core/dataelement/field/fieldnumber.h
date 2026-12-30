@@ -1,0 +1,170 @@
+#pragma once
+#ifdef __cplusplus
+extern "C" {
+#endif
+#include "utils.h"
+#include "mustbeorganized/Debug.h"
+
+typedef uint16_t fieldnumber_t;
+/* valid range: 1..192 or 1..256 depending on profile */
+
+/* ===================== */
+/* ISO8583 Data Elements */
+/* ===================== */
+/* Bitmap indicators */
+#define FIELDNUMBER_SECONDARY_BITMAP        1
+/* Primary account & transaction */
+#define FIELDNUMBER_PAN                     2
+#define FIELDNUMBER_PROCESSING_CODE         3
+#define FIELDNUMBER_AMOUNT_TRANSACTION      4
+#define FIELDNUMBER_AMOUNT_SETTLEMENT       5
+#define FIELDNUMBER_AMOUNT_CARDHOLDER       6
+#define FIELDNUMBER_TRANSMISSION_DT         7
+#define FIELDNUMBER_AMOUNT_BILLING          8
+#define FIELDNUMBER_CONVERSION_RATE_SETTLE  9
+#define FIELDNUMBER_CONVERSION_RATE_BILL    10
+#define FIELDNUMBER_STAN                    11
+#define FIELDNUMBER_TIME_LOCAL              12
+#define FIELDNUMBER_DATE_LOCAL              13
+#define FIELDNUMBER_DATE_EXPIRATION         14
+#define FIELDNUMBER_DATE_SETTLEMENT         15
+#define FIELDNUMBER_DATE_CONVERSION         16
+#define FIELDNUMBER_DATE_CAPTURE            17
+#define FIELDNUMBER_MERCHANT_TYPE            18
+#define FIELDNUMBER_COUNTRY_ACQUIRER         19
+#define FIELDNUMBER_COUNTRY_PAN              20
+#define FIELDNUMBER_COUNTRY_FORWARDER        21
+#define FIELDNUMBER_POS_ENTRY_MODE           22
+#define FIELDNUMBER_APPLICATION_PAN_SEQ      23
+#define FIELDNUMBER_POS_CONDITION_CODE       25
+#define FIELDNUMBER_POS_PIN_CAPTURE_CODE     26
+#define FIELDNUMBER_AMOUNT_TRANSACTION_FEE   28
+#define FIELDNUMBER_AMOUNT_SETTLEMENT_FEE    29
+#define FIELDNUMBER_AMOUNT_TRANSACTION_PROC  30
+#define FIELDNUMBER_AMOUNT_SETTLEMENT_PROC   31
+
+/* Acquirer / Forwarder */
+#define FIELDNUMBER_ACQUIRER_ID              32
+#define FIELDNUMBER_FORWARDER_ID             33
+
+/* Track & PAN */
+#define FIELDNUMBER_PAN_EXTENDED             34
+#define FIELDNUMBER_TRACK2                   35
+#define FIELDNUMBER_TRACK3                   36
+
+/* Reference & Authorization */
+#define FIELDNUMBER_RETRIEVAL_REF            37
+#define FIELDNUMBER_AUTH_ID_RESPONSE         38
+#define FIELDNUMBER_RESPONSE_CODE            39
+#define FIELDNUMBER_SERVICE_RESTRICTION      40
+
+/* Terminal / Merchant */
+#define FIELDNUMBER_TERMINAL_ID               41
+#define FIELDNUMBER_CARD_ACCEPTOR_ID          42
+#define FIELDNUMBER_CARD_ACCEPTOR_NAME        43
+
+/* Additional data */
+#define FIELDNUMBER_ADDITIONAL_RESPONSE_DATA 44
+#define FIELDNUMBER_TRACK1                   45
+#define FIELDNUMBER_ADDITIONAL_DATA_NATIONAL 47
+#define FIELDNUMBER_ADDITIONAL_DATA_ISO       48
+#define FIELDNUMBER_CURRENCY_TRANSACTION     49
+#define FIELDNUMBER_CURRENCY_SETTLEMENT      50
+#define FIELDNUMBER_CURRENCY_BILLING          51
+#define FIELDNUMBER_PIN_DATA                 52
+#define FIELDNUMBER_SECURITY_INFO             53
+#define FIELDNUMBER_ADDITIONAL_AMOUNT         54
+
+/* ICC / EMV */
+#define FIELDNUMBER_ICC_DATA                  55
+#define FIELDNUMBER_RESERVED_ISO_56           56
+#define FIELDNUMBER_RESERVED_ISO_57           57
+#define FIELDNUMBER_RESERVED_ISO_58           58
+#define FIELDNUMBER_RESERVED_ISO_59           59
+
+/* Private */
+#define FIELDNUMBER_RESERVED_PRIVATE_60       60
+#define FIELDNUMBER_RESERVED_PRIVATE_61       61
+#define FIELDNUMBER_RESERVED_PRIVATE_62       62
+#define FIELDNUMBER_RESERVED_PRIVATE_63       63
+
+/* MAC */
+#define FIELDNUMBER_MAC                       64
+
+/* ===================== */
+/* Secondary Bitmap DEs */
+/* ===================== */
+
+#define FIELDNUMBER_SETTLEMENT_CODE           65
+#define FIELDNUMBER_EXTENDED_PAYMENT_CODE     66
+#define FIELDNUMBER_RECEIVING_INSTITUTION_CC  67
+#define FIELDNUMBER_COUNTRY_SETTLEMENT        68
+#define FIELDNUMBER_COUNTRY_BILLING            69
+#define FIELDNUMBER_NETWORK_MGMT_INFO_CODE    70
+#define FIELDNUMBER_MESSAGE_NUMBER            71
+#define FIELDNUMBER_MESSAGE_NUMBER_LAST       72
+#define FIELDNUMBER_DATE_ACTION               73
+#define FIELDNUMBER_CREDITS_NUMBER            74
+#define FIELDNUMBER_CREDITS_REVERSAL_NUMBER   75
+#define FIELDNUMBER_DEBITS_NUMBER             76
+#define FIELDNUMBER_DEBITS_REVERSAL_NUMBER    77
+#define FIELDNUMBER_TRANSFER_NUMBER           78
+#define FIELDNUMBER_TRANSFER_REVERSAL_NUMBER  79
+#define FIELDNUMBER_INQUIRIES_NUMBER           80
+#define FIELDNUMBER_AUTHORIZATION_NUMBER      81
+#define FIELDNUMBER_CREDITS_PROCESSING_FEE    82
+#define FIELDNUMBER_CREDITS_TX_FEE             83
+#define FIELDNUMBER_DEBITS_PROCESSING_FEE     84
+#define FIELDNUMBER_DEBITS_TX_FEE              85
+#define FIELDNUMBER_CREDITS_AMOUNT             86
+#define FIELDNUMBER_CREDITS_REVERSAL_AMOUNT   87
+#define FIELDNUMBER_DEBITS_AMOUNT              88
+#define FIELDNUMBER_DEBITS_REVERSAL_AMOUNT    89
+#define FIELDNUMBER_ORIGINAL_DATA              90
+#define FIELDNUMBER_FILE_UPDATE_CODE           91
+#define FIELDNUMBER_FILE_SECURITY_CODE         92
+#define FIELDNUMBER_RESPONSE_INDICATOR         93
+#define FIELDNUMBER_SERVICE_INDICATOR          94
+#define FIELDNUMBER_REPLACEMENT_AMOUNTS        95
+#define FIELDNUMBER_MESSAGE_SECURITY_CODE     96
+#define FIELDNUMBER_AMOUNT_NET_SETTLEMENT      97
+#define FIELDNUMBER_PAYEE                      98
+#define FIELDNUMBER_SETTLEMENT_INSTITUTION_ID 99
+#define FIELDNUMBER_RECEIVING_INSTITUTION_ID  100
+#define FIELDNUMBER_FILE_NAME                  101
+#define FIELDNUMBER_ACCOUNT_ID_1               102
+#define FIELDNUMBER_ACCOUNT_ID_2               103
+#define FIELDNUMBER_TRANSACTION_DESCRIPTION   104
+
+/* Reserved / National / Private */
+#define FIELDNUMBER_RESERVED_105               105
+#define FIELDNUMBER_RESERVED_106               106
+#define FIELDNUMBER_RESERVED_107               107
+#define FIELDNUMBER_RESERVED_108               108
+#define FIELDNUMBER_RESERVED_109               109
+#define FIELDNUMBER_RESERVED_110               110
+#define FIELDNUMBER_RESERVED_111               111
+#define FIELDNUMBER_RESERVED_112               112
+#define FIELDNUMBER_RESERVED_113               113
+#define FIELDNUMBER_RESERVED_114               114
+#define FIELDNUMBER_RESERVED_115               115
+#define FIELDNUMBER_RESERVED_116               116
+#define FIELDNUMBER_RESERVED_117               117
+#define FIELDNUMBER_RESERVED_118               118
+#define FIELDNUMBER_RESERVED_119               119
+#define FIELDNUMBER_RESERVED_120               120
+#define FIELDNUMBER_RESERVED_121               121
+#define FIELDNUMBER_RESERVED_122               122
+#define FIELDNUMBER_RESERVED_123               123
+#define FIELDNUMBER_RESERVED_124               124
+#define FIELDNUMBER_RESERVED_125               125
+#define FIELDNUMBER_RESERVED_126               126
+#define FIELDNUMBER_RESERVED_127               127
+
+/* Tertiary bitmap indicator */
+#define FIELDNUMBER_TERTIARY_BITMAP            128
+
+
+#ifdef __cplusplus
+}
+#endif
