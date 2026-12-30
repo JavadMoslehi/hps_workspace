@@ -1,7 +1,7 @@
 #ifndef CFJ_INTERFACE_H
 #define CFJ_INTERFACE_H
 
-#include <newapp/sdk/cfj/cfj_config/cfj_compiler.h>
+#include "cfj_config/cfj_compiler.h"
 
 /*
  * cfj_interface.h

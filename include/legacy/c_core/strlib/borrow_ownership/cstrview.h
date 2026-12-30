@@ -8,6 +8,7 @@ extern "C" {
 
 #include<stdbool.h>
 #include<stdint.h>
+#include<stddef.h>
 
 typedef struct {
     const uint8_t* data;

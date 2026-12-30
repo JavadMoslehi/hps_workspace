@@ -60,7 +60,7 @@ size_t string_splitted_counts_by_string(uint8_t *str, const uint8_t *delim);
 uint8_t* string_splitted_index_by_string(uint8_t *output, size_t outputCapacity,const uint8_t *input, size_t index, const uint8_t *delim);
 uint8_t* string_substring_from_last_string(const uint8_t *str, const uint8_t *sub);
 int64_t string_last_index_of_string_from_index(const uint8_t *str, size_t fromIndex, const uint8_t *sub);
-uint8_t* string_substring_from_index_to_length(uint8_t *output, size_t outputCapacity, const uint8_t *input, size_t startIndex, size_t length);
+uint8_t* legacy_string_substring_from_index_to_length(uint8_t *output, size_t outputCapacity, const uint8_t *input, size_t startIndex, size_t length);
 uint8_t* string_substring_from_index_to_index(uint8_t*output, size_t outputCapacity, const uint8_t *input, size_t startIndex, size_t endIndex);
 uint8_t* string_substring_from_index(uint8_t *output, size_t   outputCapacity, const uint8_t *input, size_t startIndex) ;
 uint8_t* string_substring_from_first_character(const uint8_t *str, uint8_t ch);

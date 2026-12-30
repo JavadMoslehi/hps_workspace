@@ -7,9 +7,9 @@
  * Umbrella header for low-level data helpers.
  */
 
-#include <newapp/sdk/cfj/cfj_data/cfj_bit.h>
-#include <newapp/sdk/cfj/cfj_data/cfj_cstr.h>
-#include <newapp/sdk/cfj/cfj_data/cfj_types.h>
+#include "cfj_data/cfj_bit.h"
+#include "cfj_data/cfj_cstr.h"
+#include "cfj_data/cfj_types.h"
 
 
 #endif /* CFJ_DATA_H */

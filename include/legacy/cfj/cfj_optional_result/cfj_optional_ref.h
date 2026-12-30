@@ -1,7 +1,7 @@
 #ifndef CFJ_OPTIONAL_REF_H
 #define CFJ_OPTIONAL_REF_H
 
-#include <newapp/sdk/cfj/cfj_core/cfj_stddef.h>
+#include "cfj_core/cfj_stddef.h"
 
 /*
  * cfj_optional_ref.h

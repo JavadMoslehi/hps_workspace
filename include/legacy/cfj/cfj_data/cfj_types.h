@@ -1,9 +1,9 @@
 #ifndef CFJ_TYPES_H
 #define CFJ_TYPES_H
 
-#include <newapp/sdk/cfj/cfj_core/cfj_stddef.h>
-#include <newapp/sdk/cfj/cfj_core/cfj_stdint.h>
-#include <newapp/sdk/cfj/cfj_core/cfj_stdbool.h>
+#include "cfj_core/cfj_stddef.h"
+#include "cfj_core/cfj_stdint.h"
+#include "cfj_core/cfj_stdbool.h"
 
 /*
  * cfj_types.h

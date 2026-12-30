@@ -2,7 +2,7 @@
 #define CFJ_NULL_H
 
 #include <string.h>
-#include <newapp/sdk/cfj/cfj_core/cfj_stddef.h>
+#include "cfj_core/cfj_stddef.h"
 
 /*
  * cfj_null.h

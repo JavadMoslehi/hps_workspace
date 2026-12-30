@@ -10,10 +10,10 @@
  * It only includes the stable base wrappers and null helpers.
  */
 
-#include <newapp/sdk/cfj/cfj_config/cfj_config.h>
-#include <newapp/sdk/cfj/cfj_core/cfj_stddef.h>
-#include <newapp/sdk/cfj/cfj_core/cfj_stdint.h>
-#include <newapp/sdk/cfj/cfj_core/cfj_stdbool.h>
-#include <newapp/sdk/cfj/cfj_core/cfj_null.h>
+#include "cfj_config/cfj_config.h"
+#include "cfj_core/cfj_stddef.h"
+#include "cfj_core/cfj_stdint.h"
+#include "cfj_core/cfj_stdbool.h"
+#include "cfj_core/cfj_null.h"
 
 #endif /* CFJ_CORE_H */

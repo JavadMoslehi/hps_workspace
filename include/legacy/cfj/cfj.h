@@ -2,13 +2,13 @@
 #define CFJ_H
 
 
-#include <newapp/sdk/cfj/cfj_config/cfj_config.h>
-#include <newapp/sdk/cfj/cfj_core/cfj_core.h>
-#include <newapp/sdk/cfj/cfj_data/cfj_data.h>
-#include <newapp/sdk/cfj/cfj_foundation/cfj_foundation.h>
-#include <newapp/sdk/cfj/cfj_memory_tools/cfj_memory_tools.h>
-#include <newapp/sdk/cfj/cfj_meta/cfj_meta.h>
-#include <newapp/sdk/cfj/cfj_optional_result/cfj_optional_result.h>
+#include "cfj_config/cfj_config.h"
+#include "cfj_core/cfj_core.h"
+#include "cfj_data/cfj_data.h"
+#include "cfj_foundation/cfj_foundation.h"
+#include "cfj_memory_tools/cfj_memory_tools.h"
+#include "cfj_meta/cfj_meta.h"
+#include "cfj_optional_result/cfj_optional_result.h"
 
 
 

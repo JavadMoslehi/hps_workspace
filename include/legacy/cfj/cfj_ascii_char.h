@@ -3,8 +3,8 @@
 
 
 
-#include <newapp/sdk/cfj/cfj_core/cfj_core.h>
-#include <newapp/sdk/cfj/cfj_config/cfj_config.h>
+#include "cfj_core/cfj_core.h"
+#include "cfj_config/cfj_config.h"
 
 /*
  * cfj_ascii_char.h

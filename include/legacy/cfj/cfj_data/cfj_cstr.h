@@ -1,10 +1,10 @@
 #ifndef CFJ_STRING_H
 #define CFJ_STRING_H
 
-#include <newapp/sdk/cfj/cfj_core/cfj_stddef.h>
-#include <newapp/sdk/cfj/cfj_core/cfj_stdbool.h>
-#include <newapp/sdk/cfj/cfj_data/cfj_types.h>
-#include <newapp/sdk/cfj/cfj_config/cfj_attr.h>
+#include "cfj_core/cfj_stddef.h"
+#include "cfj_core/cfj_stdbool.h"
+#include "cfj_data/cfj_types.h"
+#include "cfj_config/cfj_attr.h"
 
 /*
  * cfj_string.h

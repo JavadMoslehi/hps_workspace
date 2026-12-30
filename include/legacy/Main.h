@@ -4,7 +4,7 @@
 #include "test_framework.h"
 
 
-#include "../include/dataserializationformat/binary/tlv/bertlv/Tlv.h"
+#include "dataserializationformat/binary/tlv/bertlv/Tlv.h"
 #include "mustbeorganized/DataType.h"
 #include "mustbeorganized/DataStructure.h"
 #include "mustbeorganized/RgbColor.h"

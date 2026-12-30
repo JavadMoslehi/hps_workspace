@@ -1,4 +1,4 @@
-#include "../include/dataserializationformat/text/json/jsonadvanced/JsonAdvancedTest.h"
+#include "JsonAdvancedTest.h"
 
 #include <stdlib.h>
 #include <stdio.h>

@@ -1,7 +1,7 @@
 #ifndef CFJ_VERSION_H
 #define CFJ_VERSION_H
 
-#include <newapp/sdk/cfj/cfj_config/cfj_c_lang.h>
+#include "cfj_config/cfj_c_lang.h"
 
 /*
  * cfj_version.h

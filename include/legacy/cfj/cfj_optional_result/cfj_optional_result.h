@@ -9,8 +9,8 @@
 
 
 
-#include <newapp/sdk/cfj/cfj_optional_result/cfj_optional.h>
-#include <newapp/sdk/cfj/cfj_optional_result/cfj_optional_ref.h>
-#include <newapp/sdk/cfj/cfj_optional_result/cfj_result.h>
+#include "cfj_optional_result/cfj_optional.h"
+#include "cfj_optional_result/cfj_optional_ref.h"
+#include "cfj_optional_result/cfj_result.h"
 
 #endif /* CFJ_OPTIONAL_RESULT_H */

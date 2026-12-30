@@ -1,8 +1,8 @@
 #ifndef CFJ_BOOL_H
 #define CFJ_BOOL_H
 
-#include <newapp/sdk/cfj/cfj_config/cfj_config.h>
-#include <newapp/sdk/cfj/cfj_core/cfj_stdint.h>
+#include "cfj_config/cfj_config.h"
+#include "cfj_core/cfj_stdint.h"
 
 #ifdef __cplusplus
 extern "C" {

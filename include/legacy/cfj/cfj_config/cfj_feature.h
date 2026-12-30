@@ -1,8 +1,8 @@
 #ifndef CFJ_FEATURE_H
 #define CFJ_FEATURE_H
 
-#include <newapp/sdk/cfj/cfj_config/cfj_c_lang.h>
-#include <newapp/sdk/cfj/cfj_config/cfj_compiler.h>
+#include "cfj_config/cfj_c_lang.h"
+#include "cfj_config/cfj_compiler.h"
 
 /*
  * cfj_feature.h

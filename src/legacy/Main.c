@@ -4841,7 +4841,7 @@ void cstrfixed_sample(void) {
 }
 
 //-------------------------------------------------------------------
-int main() {
+int main___() {
 
 // 	//    unsigned char input = 127;
 // 	//     unsigned char output = unsignedChar_convertFromIntegerToBcd(127);
@@ -8719,6 +8719,10 @@ int main() {
 //	cstrview_sample();
 //	cstrfixed_sample();
 
+		fprintf(stdout, "----------------------------------\n");
+		fprintf(stderr, "----------------------------------\n");
+
+	//test_run_all(NULL);
 
 	return 0;
 }

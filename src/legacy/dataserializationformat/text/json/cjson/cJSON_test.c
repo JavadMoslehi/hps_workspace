@@ -1,4 +1,4 @@
-#include "../include/dataserializationformat/text/json/cjson/cJSON_test.h"
+#include "cJSON_test.h"
 
 
 /* Used by some code below as an example datatype. */

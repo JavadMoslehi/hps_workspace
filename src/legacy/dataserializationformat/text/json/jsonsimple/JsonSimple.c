@@ -1,4 +1,4 @@
-#include "../include/dataserializationformat/text/json/jsonsimple/JsonSimple.h"
+#include "JsonSimple.h"
 
 #include <ctype.h>
 #include <stdio.h>

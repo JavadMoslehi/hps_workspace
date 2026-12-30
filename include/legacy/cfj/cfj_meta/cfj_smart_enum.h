@@ -1,9 +1,9 @@
 #ifndef CFJ_SMART_ENUM_H
 #define CFJ_SMART_ENUM_H
 
-#include <newapp/sdk/cfj/cfj_core/cfj_stddef.h>
-#include <newapp/sdk/cfj/cfj_core/cfj_stdbool.h>
-#include <newapp/sdk/cfj/cfj_data/cfj_cstr.h>
+#include "cfj_core/cfj_stddef.h"
+#include "cfj_core/cfj_stdbool.h"
+#include "cfj_data/cfj_cstr.h"
 
 /*
  * cfj_smart_enum.h

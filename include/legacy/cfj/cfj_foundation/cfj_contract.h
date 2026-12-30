@@ -2,7 +2,7 @@
 #define CFJ_CONTRACT_H
 
 
-#include <newapp/sdk/cfj/cfj_config/cfj_config.h>
+#include "cfj_config/cfj_config.h"
 
 /*
  * cfj_contract.h

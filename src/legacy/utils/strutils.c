@@ -878,13 +878,13 @@ int64_t string_last_index_of_string_from_index(const uint8_t *str, size_t fromIn
 int64_t string_last_index_of_string(const uint8_t *str, const uint8_t *sub) {
     return string_last_index_of_string_from_index(str, 0, sub);
 }
-uint8_t* string_substring_from_index_to_length(uint8_t *output, size_t outputCapacity, const uint8_t *input, size_t startIndex, size_t length){
+uint8_t* legacy_string_substring_from_index_to_length(uint8_t *output, size_t outputCapacity, const uint8_t *input, size_t startIndex, size_t length){
     if (!output || outputCapacity == 0 || string_is_empty(input)) return NULL;
     if (startIndex >= string_length(input)) return NULL;
     return string_copy_range(output, outputCapacity, input, startIndex, length);
 }
 uint8_t* string_substring_from_index_to_index(uint8_t*output, size_t outputCapacity, const uint8_t *input, size_t startIndex, size_t endIndex){
-    return string_substring_from_index_to_length(output, outputCapacity, input,startIndex, (endIndex >= startIndex ? (endIndex - startIndex + 1) : 0));
+    return legacy_string_substring_from_index_to_length(output, outputCapacity, input,startIndex, (endIndex >= startIndex ? (endIndex - startIndex + 1) : 0));
 }
 uint8_t* string_substring_from_index(uint8_t *output, size_t outputCapacity, const uint8_t *input, size_t startIndex) {
     return string_copy_range(output, outputCapacity,input, startIndex, string_length(input) - startIndex);

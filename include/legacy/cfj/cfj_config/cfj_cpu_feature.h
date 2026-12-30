@@ -1,7 +1,7 @@
 #ifndef CFJ_CPU_FEATURE_H
 #define CFJ_CPU_FEATURE_H
 
-#include <newapp/sdk/cfj/cfj_config/cfj_platform.h>
+#include "cfj_config/cfj_platform.h"
 
 /*
  * cfj_cpu_feature.h

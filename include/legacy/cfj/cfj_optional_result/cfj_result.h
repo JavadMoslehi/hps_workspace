@@ -1,7 +1,7 @@
 #ifndef CFJ_RESULT_H
 #define CFJ_RESULT_H
 
-#include <newapp/sdk/cfj/cfj_core/cfj_stdbool.h>
+#include "cfj_core/cfj_stdbool.h"
 
 /*
  * cfj_result.h

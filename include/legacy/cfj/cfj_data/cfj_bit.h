@@ -1,10 +1,10 @@
 #ifndef CFJ_BIT_H
 #define CFJ_BIT_H
 
-#include <newapp/sdk/cfj/cfj_core/cfj_stddef.h>
-#include <newapp/sdk/cfj/cfj_core/cfj_stdint.h>
-#include <newapp/sdk/cfj/cfj_core/cfj_stdbool.h>
-#include <newapp/sdk/cfj/cfj_config/cfj_attr.h>
+#include "cfj_core/cfj_stddef.h"
+#include "cfj_core/cfj_stdint.h"
+#include "cfj_core/cfj_stdbool.h"
+#include "cfj_config/cfj_attr.h"
 
 /*
  * cfj_bit.h

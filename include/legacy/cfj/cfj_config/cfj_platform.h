@@ -1,7 +1,7 @@
 #ifndef CFJ_PLATFORM_H
 #define CFJ_PLATFORM_H
 
-#include <newapp/sdk/cfj/cfj_config/cfj_feature.h>
+#include "cfj_config/cfj_feature.h"
 
 /*
  * cfj_platform.h

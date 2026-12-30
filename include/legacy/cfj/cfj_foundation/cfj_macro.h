@@ -1,7 +1,7 @@
 #ifndef CFJ_MACRO_H
 #define CFJ_MACRO_H
 
-#include <newapp/sdk/cfj/cfj_core/cfj_core.h>
+#include "cfj_core/cfj_core.h"
 
 /*
  * cfj_macro.h
