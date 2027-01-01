@@ -166,9 +166,9 @@ int8_t*const dateTime_toString(DateTime* thisDateTime, int8_t*const outputString
 	}	
 	if ((outputStringTotalCapacity - 1) >= (100 - (1) - (26) + (4 + 2 + 2 + 2 + 2 + 2 + 10))) {
         memset(outputString, 0, outputStringTotalCapacity);
-		sprintf(outputString,
-		"DateTime[[year: %04d], [month: %02d], [day: %02d], [hour: %02d], [minute: %02d], [second: %02d], [weekDay: %s]]",
-		dateTime_getYear(thisDateTime),
+		sprintf((char *)(outputString),
+		"DateTime[[year: %04lld], [month: %02d], [day: %02d], [hour: %02d], [minute: %02d], [second: %02d], [weekDay: %s]]",
+		(long long)(dateTime_getYear(thisDateTime)),
 		dateTime_getMonth(thisDateTime),
 		dateTime_getDay(thisDateTime),
 		dateTime_getHour(thisDateTime),
@@ -188,9 +188,9 @@ int8_t*const dateTime_toStringInFormatYyyyMmDdHhMmSs(DateTime* thisDateTime, int
 	}	
 	if (outputStringTotalCapacity - 1 >= 14) {
         memset(outputString, 0, outputStringTotalCapacity);
-		sprintf(outputString,
-		"%04d%02d%02d%02d%02d%02d",
-		dateTime_getYear(thisDateTime),
+		sprintf((char *)(outputString),
+		"%04lld%02d%02d%02d%02d%02d",
+		(long long)(dateTime_getYear(thisDateTime)),
 		dateTime_getMonth(thisDateTime),
 		dateTime_getDay(thisDateTime),
 		dateTime_getHour(thisDateTime),
@@ -201,8 +201,8 @@ int8_t*const dateTime_toStringInFormatYyyyMmDdHhMmSs(DateTime* thisDateTime, int
 }
 DateTime*const dateTime_convertYyMmDdHhMmSsStringToDateTime(DateTime*const outputDateTime, const int8_t*const inputYyMmDdHhMmSsString) {
     if (!outputDateTime) return NULL;
-    if (string_is_empty(inputYyMmDdHhMmSsString)) return outputDateTime;
-    if (string_length(inputYyMmDdHhMmSsString) != 14) return outputDateTime;
+    if (string_is_empty((const uint8_t *)(inputYyMmDdHhMmSsString))) return outputDateTime;
+    if (string_length((const uint8_t *)(inputYyMmDdHhMmSsString)) != 14) return outputDateTime;
     
     size_t i = 0;
 
@@ -231,7 +231,7 @@ DateTime*const dateTime_convertYyMmDdHhMmSsStringToDateTime(DateTime*const outpu
     memcpy(second,   inputYyMmDdHhMmSsString + i,    sizeof(second) - 1);
     i += sizeof(second) - 1;
 
-    return dateTime_dateTime(outputDateTime, atoi(year), atoi(month), atoi(day), atoi(hour), atoi(minute), atoi(second), -1);
+    return dateTime_dateTime(outputDateTime, atoi((const char *)(year)), atoi((const char *)(month)), atoi((const char *)(day)), atoi((const char *)(hour)), atoi((const char *)(minute)), atoi((const char *)(second)), -1);
 }
 //===============================================================================================================================================
 
@@ -301,6 +301,7 @@ bool dateTime_isSolarYearLeapOrNot(int inputSolarYear) {
 //		}
 //	}
 //	return isThisYearLeapOrNot;
+	return false;
 }
 int dateTime_getLeftDaysToEndOfSolarYear(DateTime *solarDateTime) {
 #define NUMBER_OF_FARVARDIN_DAYS	31

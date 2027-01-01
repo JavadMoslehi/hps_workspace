@@ -5,7 +5,7 @@
 
 
 cstrview_t cstrview_from_cstr(const uint8_t* s) {
-    cstrview_t v = { (const uint8_t*)s, strlen(s) };
+    cstrview_t v = { (const uint8_t*)s, strlen((const char *)(s)) };
     return v;
 }
 uint8_t* cstrview_to_cstr(cstrview_t* s, uint8_t* output_str, size_t output_str_capacity) {

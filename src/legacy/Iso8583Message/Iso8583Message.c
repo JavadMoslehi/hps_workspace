@@ -43,7 +43,7 @@
 //==================================================================================================
 
 #ifndef VERIFY
-#define VERIFY(CND) (CND)
+#define VERIFY(CND) ((void)(CND))
 #endif
 
 #ifndef CHECK
@@ -98,9 +98,9 @@ static uint8_t* iso8583Message_getAcceptableTransactionType(void* object, size_t
     } AcceptableDataType;
     AcceptableDataType acceptableDataType;
     if (objectSize == sizeof(acceptableDataType.transaction)) {
-        return "Transaction";
+        return (uint8_t *)("Transaction");
     }
-    return "";
+    return (uint8_t *)("");
 }
 //=========================================================================================================================================================================================
 /** Fill the reserved memory space by zeroes and reset the current position.
@@ -1121,7 +1121,7 @@ char* iso8583Message_getCardNumber(const Transaction* const thisTransaction, cha
             break;
     }
     int nEqIndex;
-    char* lpEq = strchr(thisTransaction->track2, deleimnatorCharacter);
+    const char* lpEq = strchr(thisTransaction->track2, deleimnatorCharacter);
     if (lpEq) {
         nEqIndex = lpEq - thisTransaction->track2;
     } else {
@@ -1134,7 +1134,7 @@ char* iso8583Message_getCardNumber(const Transaction* const thisTransaction, cha
 static int reqPan(Iso8583Message* thisIso8583Message, const Transaction* transaction) {
     if (!thisIso8583Message) return -1;
     uint8_t pan[16 + 1] = {0};
-    iso8583Message_getCardNumber(transaction, pan);
+    iso8583Message_getCardNumber(transaction, (char *)(pan));
     uint8_t len;
     int ret = num2bcd(&len, strlen((char*)pan), 1);
     if (ret < 0) return -1;
@@ -1143,13 +1143,13 @@ static int reqPan(Iso8583Message* thisIso8583Message, const Transaction* transac
     if (ret < 0) return -1;
 
     char szBuffer[16 + 1] = {0};
-    ret = hex2bin(szBuffer, pan, 8);
+    ret = hex2bin((unsigned char *)(szBuffer), (const char *)(pan), 8);
     if (ret < 0) return -1;
 
 #ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
     communicationPort_usb_string_send("Request Pan: ", szBuffer, ", ");
 #endif
-    ret = iso8583Message_append(thisIso8583Message, szBuffer, 8);
+    ret = iso8583Message_append(thisIso8583Message, (const unsigned char *)(szBuffer), 8);
     return (ret >= 0) ? (0) : (-1);
 }
 static int reqPrcCde(Iso8583Message* thisIso8583Message, Transaction* transaction) {
@@ -1175,12 +1175,12 @@ static int reqAmount(Iso8583Message* thisIso8583Message, uint8_t* inputAmount) {
 
     uint8_t temporaryAmount[_LEN_AMT + 1];
     memset(temporaryAmount, 0, _LEN_AMT + 1);
-    sprintf(temporaryAmount, "%s", inputAmount);
+    sprintf((char *)(temporaryAmount), "%s", inputAmount);
 
     uint8_t outputAmount[(_LEN_AMT / 2) + 1];
     memset(outputAmount, 0, sizeof(outputAmount));
 
-    hex2bin((uint8_t*)outputAmount, temporaryAmount, (_LEN_AMT / 2));
+    hex2bin((uint8_t*)outputAmount, (const char *)(temporaryAmount), (_LEN_AMT / 2));
 
 #ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
     communicationPort_usb_string_send("Rquest Amount: ", temporaryAmount, ", ");
@@ -1209,18 +1209,18 @@ static int reqCurrentDateTime(Iso8583Message* thisIso8583Message, const Transact
     uint8_t dateTime[_LEN_FIELD7 + 1] = {0};
     switch (transaction->cIsoMsgType) {
         default:
-            sprintf(dateTime,
+            sprintf((char *)(dateTime),
                     "%02d%02d%02d%02d%02d",
-                    &transaction->gregorianDateTime.month,
-                    &transaction->gregorianDateTime.day,
-                    &transaction->gregorianDateTime.hour,
-                    &transaction->gregorianDateTime.minute,
-                    &transaction->gregorianDateTime.second);
+                    transaction->gregorianDateTime.month,
+                    transaction->gregorianDateTime.day,
+                    transaction->gregorianDateTime.hour,
+                    transaction->gregorianDateTime.minute,
+                    transaction->gregorianDateTime.second);
             break;
     }
 
     unsigned char date[size + 1] = {0};
-    int ret = hex2bin(date, dateTime, size);
+    int ret = hex2bin(date, (const char *)(dateTime), size);
     if (ret < 0) return -1;
 
 #ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
@@ -1261,7 +1261,7 @@ static int reqCurrentTime(Iso8583Message* thisIso8583Message, const Transaction*
     memcpy(&dt, &transaction->gregorianDateTime, sizeof(dt));
     uint8_t dateTime[_LEN_DATETIME + 1] = {0};
     memset(dateTime, 0, sizeof(dateTime));
-    sprintf(dateTime, "%02d%02d%02d%02d%02d", (int)dt.month, (int)dt.day, (int)dt.hour, (int)dt.minute, (int)dt.second);
+    sprintf((char *)(dateTime), "%02d%02d%02d%02d%02d", (int)dt.month, (int)dt.day, (int)dt.hour, (int)dt.minute, (int)dt.second);
 
     enum { size =
                1  // one byte for hour
@@ -1272,7 +1272,7 @@ static int reqCurrentTime(Iso8583Message* thisIso8583Message, const Transaction*
     };
     uint8_t time[size + 1] = {0};
     memset(time, 0, sizeof(time));
-    int ret = hex2bin(time, dateTime + 4, size);
+    int ret = hex2bin(time, (const char *)(dateTime + 4), size);
     if (ret < 0) return -1;
     ret = iso8583Message_append(thisIso8583Message, time, size);
     if (ret < 0) return -1;
@@ -1454,9 +1454,9 @@ static int reqTrack2(Iso8583Message* thisIso8583Message, const Transaction* cons
     if (!thisIso8583Message) return -1;
     if (!transaction) return -1;
     uint8_t track2Ascii[(_LEN_TRACK2 + 1) + 1] = {0};
-    strcpy(track2Ascii, transaction->track2);
-    int track2AsciiLength = strlen(track2Ascii);
-    fmtPad(track2Ascii, track2AsciiLength + track2AsciiLength % 2, '0');
+    strcpy((char *)(track2Ascii), transaction->track2);
+    int track2AsciiLength = strlen((const char *)(track2Ascii));
+    fmtPad((char *)(track2Ascii), track2AsciiLength + track2AsciiLength % 2, '0');
 
     uint8_t* ptr = NULL;
     switch (transaction->cIsoMsgType) {
@@ -1466,14 +1466,14 @@ static int reqTrack2(Iso8583Message* thisIso8583Message, const Transaction* cons
         // 	//ptr = strchr(trk2, 'D');
         // 	break;
         default:
-            ptr = strchr(track2Ascii, '=');
+            ptr = (uint8_t *)(strchr((const char *)(track2Ascii), '='));
             *ptr = 'D';
             break;
     }
 
     uint8_t track2Binary[_LEN_TRACK2] = {0};
     memset(track2Binary, 0, _LEN_TRACK2);
-    int track2BinaryLength = hex2bin(track2Binary, track2Ascii, track2AsciiLength / 2 + track2AsciiLength % 2);
+    int track2BinaryLength = hex2bin(track2Binary, (const char *)(track2Ascii), track2AsciiLength / 2 + track2AsciiLength % 2);
     if (track2BinaryLength < 0) return -1;
 #ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
     int i;
@@ -1661,17 +1661,17 @@ static int reqPriData46(Iso8583Message* thisIso8583Message, const Transaction* c
 
     uint8_t field46[999 + 1] = {0};
     memset(field46, 0, sizeof(field46));
-    strcpy(field46, transaction->field46);
+    strcpy((char *)(field46), transaction->field46);
 
     uint8_t len[_LEN_LLLVAR + 1] = {0};
     uint8_t field46LLLVAR[_LEN_LLLVAR + 1] = {0};
-    int ret = num2bcd(field46LLLVAR, strlen(field46), _LEN_LLLVAR);
+    int ret = num2bcd(field46LLLVAR, strlen((const char *)(field46)), _LEN_LLLVAR);
     if (ret < 0) return -1;
 
     ret = iso8583Message_append(thisIso8583Message, field46LLLVAR + 1, _LEN_LLLVAR - 1);
     if (ret < 0) return -1;
 
-    ret = iso8583Message_append(thisIso8583Message, (uint8_t*)field46, strlen(field46));
+    ret = iso8583Message_append(thisIso8583Message, (uint8_t*)field46, strlen((const char *)(field46)));
     return (ret >= 0) ? 0 : -1;
 }
 static int setDefaultField48(char* outputString, const Transaction* const transaction) {
@@ -1732,42 +1732,42 @@ static int reqPriData48(Iso8583Message* thisIso8583Message, const Transaction* c
             SimpleTlv ecdTlvArray[10];
             size_t ecdTlvArrayLength = 0;
             {
-                simpleTlvArray_setTagLengthValueAtIndex(ecdTlvArray, ARRAY_LENGTH(ecdTlvArray), ecdTlvArrayLength, 0x40, string_length("02"), "02");
+                simpleTlvArray_setTagLengthValueAtIndex(ecdTlvArray, ARRAY_LENGTH(ecdTlvArray), ecdTlvArrayLength, 0x40, string_length((const uint8_t *)("02")), (uint8_t *)("02"));
                 ecdTlvArrayLength++;
             }
             {
-                simpleTlvArray_setTagLengthValueAtIndex(ecdTlvArray, ARRAY_LENGTH(ecdTlvArray), ecdTlvArrayLength, 0x01, string_length("00"), "00");
+                simpleTlvArray_setTagLengthValueAtIndex(ecdTlvArray, ARRAY_LENGTH(ecdTlvArray), ecdTlvArrayLength, 0x01, string_length((const uint8_t *)("00")), (uint8_t *)("00"));
                 ecdTlvArrayLength++;
             }
             {
                 uint8_t applicationInformation[100] = {0};
                 {
-                    uint8_t* applicationName = "TP50";
-                    uint8_t* applicationVersion = "1.0.0";
-                    strcpy(applicationInformation + string_length(applicationInformation), applicationName);
-                    strcpy(applicationInformation + string_length(applicationInformation), applicationVersion);
+                    uint8_t* applicationName = (uint8_t *)("TP50");
+                    uint8_t* applicationVersion = (uint8_t *)("1.0.0");
+                    strcpy((char *)(applicationInformation + string_length(applicationInformation)), (const char *)(applicationName));
+                    strcpy((char *)(applicationInformation + string_length(applicationInformation)), (const char *)(applicationVersion));
                 }
                 simpleTlvArray_setTagLengthValueAtIndex(ecdTlvArray, ARRAY_LENGTH(ecdTlvArray), ecdTlvArrayLength, 0x43, string_length(applicationInformation), applicationInformation);
                 ecdTlvArrayLength++;
             }
             {
-                simpleTlvArray_setTagLengthValueAtIndex(ecdTlvArray, ARRAY_LENGTH(ecdTlvArray), ecdTlvArrayLength, 0x6d, string_length("0"), "0");
+                simpleTlvArray_setTagLengthValueAtIndex(ecdTlvArray, ARRAY_LENGTH(ecdTlvArray), ecdTlvArrayLength, 0x6d, string_length((const uint8_t *)("0")), (uint8_t *)("0"));
                 ecdTlvArrayLength++;
             }
             {
                 uint8_t terrminalIp[15 + 1] = {0};
-                strcpy(terrminalIp, "192.168.43.157");
+                strcpy((char *)(terrminalIp), "192.168.43.157");
                 simpleTlvArray_setTagLengthValueAtIndex(ecdTlvArray, ARRAY_LENGTH(ecdTlvArray), ecdTlvArrayLength, 0x35, string_length(terrminalIp), terrminalIp);
                 ecdTlvArrayLength++;
             }
             {
                 uint8_t deviceInformation[100 + 1] = {0};
-                strcpy(deviceInformation, "TP50 TIYANYU");
+                strcpy((char *)(deviceInformation), "TP50 TIYANYU");
                 simpleTlvArray_setTagLengthValueAtIndex(ecdTlvArray, ARRAY_LENGTH(ecdTlvArray), ecdTlvArrayLength, 0x44, string_length(deviceInformation), deviceInformation);
                 ecdTlvArrayLength++;
             }
             {
-                simpleTlvArray_setTagLengthValueAtIndex(ecdTlvArray, ARRAY_LENGTH(ecdTlvArray), ecdTlvArrayLength, 0x6c, string_length("0"), "0");
+                simpleTlvArray_setTagLengthValueAtIndex(ecdTlvArray, ARRAY_LENGTH(ecdTlvArray), ecdTlvArrayLength, 0x6c, string_length((const uint8_t *)("0")), (uint8_t *)("0"));
                 ecdTlvArrayLength++;
             }
             simpleTlvArray_toString(ecdTlvArray, ecdTlvArrayLength, field48, sizeof field48);
@@ -1793,7 +1793,7 @@ static int reqPriData55(Iso8583Message* thisIso8583Message, Transaction* transac
     if (!thisIso8583Message) return -1;
     if (!transaction) return -2;
     char field55[999 + 1] = {0};
-    int field55Length = string_convert_hexstring_to_uint8array(field55, ARRAY_LENGTH(field55), transaction->field55);
+    int field55Length = string_convert_hexstring_to_uint8array((uint8_t *)(field55), ARRAY_LENGTH(field55), (uint8_t *)(transaction->field55));
 
 #ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
     int i;
@@ -1829,12 +1829,12 @@ static int reqPriData56(Iso8583Message* thisIso8583Message, const Transaction* c
     // ret = iso8583Message_append(req, (unsigned char*)field56, strlen(field56));
 
     uint8_t field56[999 + 1] = {0};
-    strcpy(field56, "                             ");
+    strcpy((char *)(field56), "                             ");
 #ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
     communicationPort_usb_string_send("Rquest filed56: ", filed56, ", ");
 #endif
 
-    int ret = iso8583Message_append(thisIso8583Message, (unsigned char*)field56, strlen(field56));
+    int ret = iso8583Message_append(thisIso8583Message, (unsigned char*)field56, strlen((const char *)(field56)));
     return (ret >= 0) ? 0 : -1;
 }
 static int reqPriData60(Iso8583Message* thisIso8583Message, const Transaction* const transaction) {
@@ -1844,13 +1844,13 @@ static int reqPriData60(Iso8583Message* thisIso8583Message, const Transaction* c
     uint8_t len[_LEN_LLLVAR + 1] = {0};
     if (m_trn == isoManagement) {
         uint8_t sn[32] = "5C342043";
-        strcpy(field60, "TP50");
-        strcat(field60, "\\");
-        strcat(field60, /*_Version*/ "1.0.0");
-        strcat(field60, "\\");
-        strcat(field60, sn);
+        strcpy((char *)(field60), "TP50");
+        strcat((char *)(field60), "\\");
+        strcat((char *)(field60), /*_Version*/ "1.0.0");
+        strcat((char *)(field60), "\\");
+        strcat((char *)(field60), (const char *)(sn));
     } else {
-        sprintf(field60, "%s", "00000");
+        sprintf((char *)(field60), "%s", "00000");
     }
 #ifdef DEBUG_LEVEL_ON_ISO_8583_MESSAGE_OPERATIONS
     int i;
@@ -1862,13 +1862,13 @@ static int reqPriData60(Iso8583Message* thisIso8583Message, const Transaction* c
     }
 #endif
 
-    int ret = num2bcd(len, strlen(field60), _LEN_LLLVAR);
+    int ret = num2bcd(len, strlen((const char *)(field60)), _LEN_LLLVAR);
     if (ret < 0) return -1;
 
     ret = iso8583Message_append(thisIso8583Message, len + 1, _LEN_LLLVAR - 1);
     if (ret < 0) return -1;
 
-    ret = iso8583Message_append(thisIso8583Message, (uint8_t*)field60, strlen(field60));
+    ret = iso8583Message_append(thisIso8583Message, (uint8_t*)field60, strlen((const char *)(field60)));
     return (ret >= 0) ? 0 : -1;
 }
 static int reqPriData61(Iso8583Message* thisIso8583Message, const Transaction* const transaction) {
@@ -1882,7 +1882,7 @@ static int reqPriData61(Iso8583Message* thisIso8583Message, const Transaction* c
             char szSerial[32] = "5C342043";
             char szMob[32] = "09129123656";
             memcpy(szMob, transaction->saleId, 11);
-            sprintf(field61, "POS|PAX|%s|%s|%s", szSerial, szMob, "01234567");
+            sprintf((char *)(field61), "POS|PAX|%s|%s|%s", szSerial, szMob, "01234567");
         } break;
             //=============================================================================================================================
 
@@ -1911,7 +1911,7 @@ static int reqPriData61(Iso8583Message* thisIso8583Message, const Transaction* c
             //=============================================================================================================================
         default: {
             char serial[64] = "5C342043";
-            sprintf(field61, "mpos|D200|%s|%s|0|0|0", serial, transaction->field46);
+            sprintf((char *)(field61), "mpos|D200|%s|%s|0|0|0", serial, transaction->field46);
         } break;
     }
 
@@ -1923,13 +1923,13 @@ static int reqPriData61(Iso8583Message* thisIso8583Message, const Transaction* c
 #endif
     uint8_t field61LengthLLVAR[_LEN_LLVAR + 1];
 
-    int ret = num2bcd(field61LengthLLVAR, strlen(field61), _LEN_LLVAR);
+    int ret = num2bcd(field61LengthLLVAR, strlen((const char *)(field61)), _LEN_LLVAR);
     if (ret < 0) return -1;
 
     ret = iso8583Message_append(thisIso8583Message, field61LengthLLVAR, _LEN_LLVAR);
     if (ret < 0) return -1;
 
-    ret = iso8583Message_append(thisIso8583Message, (unsigned char*)field61, strlen(field61));
+    ret = iso8583Message_append(thisIso8583Message, (unsigned char*)field61, strlen((const char *)(field61)));
     return (ret >= 0) ? 0 : -1;
 }
 static int reqPriData62(Iso8583Message* thisIso8583Message, const Transaction* const transaction) {
@@ -1942,13 +1942,13 @@ static int reqPriData62(Iso8583Message* thisIso8583Message, const Transaction* c
     switch (transaction->cIsoMsgType) {
         case isoGetTerminalInformation: {
             uint8_t posCode[2 + 1] = "14";
-            strcpy(field62 + string_length(field62), posCode);
+            strcpy((char *)(field62 + string_length(field62)), (const char *)(posCode));
             uint8_t functionCode[3 + 1] = "995";
-            strcpy(field62 + string_length(field62), functionCode);
+            strcpy((char *)(field62 + string_length(field62)), (const char *)(functionCode));
             uint8_t serialNumber[12 + 1] = {0};
-            strcpy(serialNumber, "010959425498");
+            strcpy((char *)(serialNumber), "010959425498");
             fmtPad((char*)serialNumber, -(int)(sizeof(serialNumber) - 1), '0' /*0x30*/);
-            strcpy(field62 + string_length(field62), serialNumber);
+            strcpy((char *)(field62 + string_length(field62)), (const char *)(serialNumber));
         } break;
         // case isoEmvFinancial:
         // {
@@ -1996,7 +1996,7 @@ static int reqPriData63(Iso8583Message* thisIso8583Message, Transaction* pti) {
     // }
     switch (m_trn) {
         default:
-            iso8583Message_append(&iso8583MessageTemporory, "99", strlen("99"));
+            iso8583Message_append(&iso8583MessageTemporory, (const unsigned char *)("99"), strlen("99"));
             break;
     }
     //--------------------------------------------------------------------------------
@@ -2007,22 +2007,22 @@ static int reqPriData63(Iso8583Message* thisIso8583Message, Transaction* pti) {
         case isoReversalCharge:
         case isoReversal:
         case isoDirectCharge: {
-            strcpy(tmp, "KH060000");
-            getTrmSerNo(tmp + strlen(tmp));
+            strcpy((char *)(tmp), "KH060000");
+            getTrmSerNo((char *)(tmp + strlen((const char *)(tmp))));
 
-            ret = num2bcd(field63LengthLLLVAR, strlen(tmp), _LEN_LLLVAR);
+            ret = num2bcd(field63LengthLLLVAR, strlen((const char *)(tmp)), _LEN_LLLVAR);
             if (ret < 0) return -1;
             ret = iso8583Message_append(&iso8583MessageTemporory, field63LengthLLLVAR + 1, _LEN_LLLVAR - 1);
             if (ret < 0) return -1;
-            ret = iso8583Message_append(&iso8583MessageTemporory, (unsigned char*)tmp, strlen(tmp));
+            ret = iso8583Message_append(&iso8583MessageTemporory, (unsigned char*)tmp, strlen((const char *)(tmp)));
             if (ret < 0) return -1;
 
-            strcpy(tmp, "KH10037");
-            ret = num2bcd(field63LengthLLLVAR, strlen(tmp), _LEN_LLLVAR);
+            strcpy((char *)(tmp), "KH10037");
+            ret = num2bcd(field63LengthLLLVAR, strlen((const char *)(tmp)), _LEN_LLLVAR);
             if (ret < 0) return -1;
             ret = iso8583Message_append(&iso8583MessageTemporory, field63LengthLLLVAR + 1, _LEN_LLLVAR - 1);
             if (ret < 0) return -1;
-            ret = iso8583Message_append(&iso8583MessageTemporory, (unsigned char*)tmp, strlen(tmp));
+            ret = iso8583Message_append(&iso8583MessageTemporory, (unsigned char*)tmp, strlen((const char *)(tmp)));
             if (ret < 0) return -1;
             //========================================================================================================================
         } break;
@@ -2102,7 +2102,7 @@ void calcualteMacData(unsigned char* _ResultMac, unsigned char* _Data, int _Data
         char leftKey[16 + 1] = {0};
         Hex2Asc(result, _Result, sizeof(_Result));
         Hex2Asc(leftKey, _LeftMacKey, sizeof(_LeftMacKey));
-        des_Encrypte(result, leftKey);
+        des_Encrypte((unsigned char *)(result), (unsigned char *)(leftKey));
         memset(_Result, 0, sizeof(_Result));
         Asc2Hex(_Result, result, strlen(result));
     }
@@ -2123,7 +2123,7 @@ void calcualteMacData(unsigned char* _ResultMac, unsigned char* _Data, int _Data
             char leftKey[16 + 1] = {0};
             Hex2Asc(result, _Result, sizeof(_Result));
             Hex2Asc(leftKey, _LeftMacKey, sizeof(_LeftMacKey));
-            des_Encrypte(result, leftKey);
+            des_Encrypte((unsigned char *)(result), (unsigned char *)(leftKey));
             memset(_Result, 0, sizeof(_Result));
             Asc2Hex(_Result, result, strlen(result));
         }
@@ -2144,7 +2144,7 @@ void calcualteMacData(unsigned char* _ResultMac, unsigned char* _Data, int _Data
         char leftKey[16 + 1] = {0};
         Hex2Asc(result, _Result, sizeof(_Result));
         Hex2Asc(leftKey, _LeftMacKey, sizeof(_LeftMacKey));
-        des_Encrypte(result, leftKey);
+        des_Encrypte((unsigned char *)(result), (unsigned char *)(leftKey));
         // memset(_Result, 0, sizeof(_Result));
         Asc2Hex(_Result, result, strlen(result));
     }
@@ -2153,7 +2153,7 @@ void calcualteMacData(unsigned char* _ResultMac, unsigned char* _Data, int _Data
         char rightKey[16 + 1] = {0};
         Hex2Asc(result, _Result, sizeof(_Result));
         Hex2Asc(rightKey, _RightMacKey, sizeof(_RightMacKey));
-        des_Decrypte(result, rightKey);
+        des_Decrypte((unsigned char *)(result), (unsigned char *)(rightKey));
         // memset(_Result, 0, sizeof(_Result));
         Asc2Hex(_Result, result, strlen(result));
     }
@@ -2162,11 +2162,11 @@ void calcualteMacData(unsigned char* _ResultMac, unsigned char* _Data, int _Data
         char leftKey[16 + 1] = {0};
         Hex2Asc(result, _Result, sizeof(_Result));
         Hex2Asc(leftKey, _LeftMacKey, sizeof(_LeftMacKey));
-        des_Encrypte(result, leftKey);
+        des_Encrypte((unsigned char *)(result), (unsigned char *)(leftKey));
         // memset(_Result, 0, sizeof(_Result));
         Asc2Hex(_Result, result, strlen(result));
     }
-    memset(_ResultMac, 0, sizeof(_ResultMac));
+    memset(_ResultMac, 0, sizeof(_Result));
     memcpy(_ResultMac, _Result, 8);
 }
 //=========================================================================================================================
@@ -2178,7 +2178,7 @@ static int reqMac(Iso8583Message* thisIso8583Message) {
 
     //=====================================================================================================================
     char macData[8] = {0};
-    calcualteMacData(macData, thisIso8583Message->__byte__array__ + 5, thisIso8583Message->__byte__array__length__ - 5, macKey);
+    calcualteMacData((unsigned char *)(macData), thisIso8583Message->__byte__array__ + 5, thisIso8583Message->__byte__array__length__ - 5, macKey);
 #ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
     int j;
     for (j = 0; j < sizeof(macData); j++) {
@@ -2187,7 +2187,7 @@ static int reqMac(Iso8583Message* thisIso8583Message) {
 #endif
     //=====================================================================================================================
 
-    int ret = iso8583Message_append(thisIso8583Message, macData, _LEN_MAC);
+    int ret = iso8583Message_append(thisIso8583Message, (const unsigned char *)(macData), _LEN_MAC);
     return (ret >= 0) ? 0 : -1;
 }
 int findRightDFT(const Transaction* pti) {
@@ -2218,8 +2218,8 @@ uint8_t* iso8583Message_toHexString(Iso8583Message* thisIso8583Message, uint8_t*
     length[0] = ((char*)&thisIso8583Message->__byte__array__length__)[1];
     length[1] = ((char*)&thisIso8583Message->__byte__array__length__)[0];
     if (outputHexStringTotalCapacity >= 4)
-        bin2hex(outputHexString + string_length(outputHexString), (uint8_t*)length, 2);
-    bin2hex(outputHexString + string_length(outputHexString), thisIso8583Message->__byte__array__, thisIso8583Message->__byte__array__length__);
+        bin2hex((char *)(outputHexString + string_length(outputHexString)), (uint8_t*)length, 2);
+    bin2hex((char *)(outputHexString + string_length(outputHexString)), thisIso8583Message->__byte__array__, thisIso8583Message->__byte__array__length__);
     return outputHexString;
 }
 int iso8583Message_pack(Iso8583Message* iso8583Message, Transaction* transaction) {
@@ -2244,304 +2244,304 @@ int iso8583Message_pack(Iso8583Message* iso8583Message, Transaction* transaction
     // tpdu header
     ret = reqTpdu(iso8583Message);
     if (ret < 0) {
-        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "not set tpdu", NULL);
+        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("not set tpdu"), NULL);
         return -1;
     }
-    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "set tpdu", NULL);
+    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("set tpdu"), NULL);
     //-----------------------------------------------------------------------------------------------------------------------------
     // message type id
     ret = reqMsgTypId(iso8583Message);
     if (ret < 0) {
-        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "not set mti", NULL);
+        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("not set mti"), NULL);
         return -1;
     }
-    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "set mti", NULL);
+    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("set mti"), NULL);
     //-----------------------------------------------------------------------------------------------------------------------------
     // bitmap
     unsigned char bmp[_LEN_MSG_BMP];
     ret = reqBmp(iso8583Message, bmp, transaction->field46);
     if (ret < 0) {
-        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "not set bitmap", NULL);
+        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("not set bitmap"), NULL);
         return -1;
     }
-    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "set bitmap", NULL);
+    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("set bitmap"), NULL);
     //-----------------------------------------------------------------------------------------------------------------------------
     // insert fileds
     unsigned char bitNumber = 1;
     while (++bitNumber <= 64) {
         //  for(bitNumber = 2; bitNumber <= _LEN_MSG_BMP*8; bitNumber++) {
         if (bitTest(bmp, bitNumber)) {
-            debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, NULL, "bitNumber: %d", bitNumber);
+            debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, NULL, (int8_t *)("bitNumber: %d"), bitNumber);
             switch (bitNumber) {
                 case 1:
-                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "secondary bitmap exist", NULL);
+                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("secondary bitmap exist"), NULL);
                     break;
                 case 2:  //<! Primary Acct Num.
                     ret = reqPan(iso8583Message, transaction);
                     if (ret < 0) {
-                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "not set pan", NULL);
+                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("not set pan"), NULL);
                         return -1;
                     }
-                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "set Pan", NULL);
+                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("set Pan"), NULL);
                     break;
 
                 case 3:  //<! Processing Code
                     ret = reqPrcCde(iso8583Message, transaction);
                     if (ret < 0) {
-                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "not set processingCode", NULL);
+                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("not set processingCode"), NULL);
                         return -1;
                     }
-                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "set processing code", NULL);
+                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("set processing code"), NULL);
                     break;
 
                 case 4:  //<! Amount, Trans.
-                    ret = reqAmount(iso8583Message, transaction->amount);
+                    ret = reqAmount(iso8583Message, (uint8_t *)(transaction->amount));
                     if (ret < 0) {
-                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "not set amount", NULL);
+                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("not set amount"), NULL);
                         return -1;
                     }
-                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "set amount", NULL);
+                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("set amount"), NULL);
                     break;
 
                 case 7:
                     ret = reqCurrentDateTime(iso8583Message, transaction);
                     if (ret < 0) {
-                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "not set field 7", NULL);
+                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("not set field 7"), NULL);
                         return -1;
                     }
-                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "set field 7", NULL);
+                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("set field 7"), NULL);
                     break;
 
                 case 11:  //<! Systems Trace No
                     ret = reqSequenceNumber(iso8583Message, transaction->traceNumber);
                     if (ret < 0) {
-                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "not set stan", NULL);
+                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("not set stan"), NULL);
                         return -1;
                     }
-                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "set stan", NULL);
+                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("set stan"), NULL);
                     break;
 
                 case 12:  //<! Time, Local Trans.
                     ret = reqCurrentTime(iso8583Message, transaction);
                     if (ret < 0) {
-                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "not set time local", NULL);
+                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("not set time local"), NULL);
                         return -1;
                     }
-                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "set time local", NULL);
+                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("set time local"), NULL);
                     break;
 
                 case 13:  //<! Date, Local Trans.
                     ret = reqCurrentDate(iso8583Message, transaction);
                     if (ret < 0) {
-                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "not set date local code", NULL);
+                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("not set date local code"), NULL);
                         return -1;
                     }
-                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "set date local code", NULL);
+                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("set date local code"), NULL);
                     break;
 
                 case 14:  //<! Date, Expiration
                     ret = reqExpiryDate(iso8583Message, transaction);
                     if (ret < 0) {
-                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "not set expiration date", NULL);
+                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("not set expiration date"), NULL);
                         return -1;
                     }
-                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "set expiration date", NULL);
+                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("set expiration date"), NULL);
                     break;
 
                 case 22:  //<! POS Entry Mode
                     ret = reqEntryMode(iso8583Message, transaction);
                     if (ret < 0) {
-                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "not set pos entry mode", NULL);
+                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("not set pos entry mode"), NULL);
                         return -1;
                     }
-                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "set pos entry mode", NULL);
+                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("set pos entry mode"), NULL);
                     break;
 
                 case 24:  //<! NII
                     ret = reqNii(iso8583Message);
                     if (ret < 0) {
-                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "not set nii", NULL);
+                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("not set nii"), NULL);
                         return -1;
                     }
-                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "set nii", NULL);
+                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("set nii"), NULL);
                     break;
 
                 case 25:  //<! POS Condition Code
                     ret = reqConditionCode(iso8583Message, transaction);
                     if (ret < 0) {
-                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "not set condition code", NULL);
+                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("not set condition code"), NULL);
                         return -1;
                     }
-                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "set condition code", NULL);
+                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("set condition code"), NULL);
                     break;
 
                 case 35:  //<! Track 2 Data
                     ret = reqTrack2(iso8583Message, transaction);
                     if (ret < 0) {
-                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "not set track 2", NULL);
+                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("not set track 2"), NULL);
                         return -1;
                     }
-                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "set track 2", NULL);
+                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("set track 2"), NULL);
                     break;
 
                 case 37:  //<! Retrieval Ref. No.
                     strcpy(transaction->referenceNumber, "999999999999");
                     ret = reqRetRefNum(iso8583Message, transaction);
                     if (ret < 0) {
-                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "not set reference number", NULL);
+                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("not set reference number"), NULL);
                         return -1;
                     }
-                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "set reference number", NULL);
+                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("set reference number"), NULL);
                     break;
 
                 case 38:  //<! Auth. Id. Response
                     ret = reqAutIdRes(iso8583Message, transaction);
                     if (ret < 0) {
-                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "not set authorization id", NULL);
+                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("not set authorization id"), NULL);
                         return -1;
                     }
-                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "set authorization id", NULL);
+                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("set authorization id"), NULL);
                     break;
 
                 case 39:  //<! Response Code
                     ret = reqResCde(iso8583Message);
                     if (ret < 0) {
-                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "not set response code", NULL);
+                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("not set response code"), NULL);
                         return -1;
                     }
-                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "set response code", NULL);
+                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("set response code"), NULL);
                     break;
 
                 case 41:  //<! Terminal Id
                     ret = reqTerminalID(iso8583Message, transaction);
                     if (ret < 0) {
-                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "not set terminal id", NULL);
+                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("not set terminal id"), NULL);
                         return -1;
                     }
-                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "set terminal id", NULL);
+                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("set terminal id"), NULL);
                     break;
 
                 case 42:  //<! Card Acq. Id
                     ret = reqMerchantID(iso8583Message, transaction);
                     if (ret < 0) {
-                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "not set acquire", NULL);
+                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("not set acquire"), NULL);
                         return -1;
                     }
-                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "set card acquire", NULL);
+                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("set card acquire"), NULL);
                     break;
 
                 case 44:  //<! Card Acq. Id
                     ret = reqField44(iso8583Message, transaction);
                     if (ret < 0) {
-                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "not set 44", NULL);
+                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("not set 44"), NULL);
                         return -1;
                     }
-                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "set field 44", NULL);
+                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("set field 44"), NULL);
                     break;
 
                 case 46:
                     ret = reqPriData46(iso8583Message, transaction);
                     if (ret < 0) {
-                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "not set 46", NULL);
+                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("not set 46"), NULL);
                         return -1;
                     }
-                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "set field 46", NULL);
+                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("set field 46"), NULL);
                     break;
 
                 case 48:
                     ret = reqPriData48(iso8583Message, transaction);
                     if (ret < 0) {
-                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "not set 48", NULL);
+                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("not set 48"), NULL);
                         return -1;
                     }
-                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "set field 48", NULL);
+                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("set field 48"), NULL);
                     break;
 
                 case 52:  //<! PIN Data
                     ret = reqPinBlk(iso8583Message, transaction);
                     if (ret < 0) {
-                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "not set pin block", NULL);
+                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("not set pin block"), NULL);
                         return -1;
                     }
-                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "set pin1 block", NULL);
+                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("set pin1 block"), NULL);
                     break;
 
                 case 54:
                     ret = reqPriData54(iso8583Message);
                     if (ret < 0) {
-                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "not set 54", NULL);
+                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("not set 54"), NULL);
                         return -1;
                     }
-                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "set field 54", NULL);
+                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("set field 54"), NULL);
                     break;
 
                 case 55:
                     ret = reqPriData55(iso8583Message, transaction);
                     if (ret < 0) {
-                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "not set 55", NULL);
+                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("not set 55"), NULL);
                         return -1;
                     }
-                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "set field 55", NULL);
+                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("set field 55"), NULL);
                     break;
 
                 case 56:
                     ret = reqPriData56(iso8583Message, transaction);
                     if (ret < 0) {
-                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "not set 56", NULL);
+                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("not set 56"), NULL);
                         return -1;
                     }
-                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "set field 56", NULL);
+                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("set field 56"), NULL);
                     break;
 
                 case 60:  //<! Private Use
                     ret = reqPriData60(iso8583Message, transaction);
                     if (ret < 0) {
-                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "not set 60", NULL);
+                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("not set 60"), NULL);
                         return -1;
                     }
-                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "set field 60", NULL);
+                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("set field 60"), NULL);
                     break;
 
                 case 61:  //<! Private Use
                     ret = reqPriData61(iso8583Message, transaction);
                     if (ret < 0) {
-                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "not set 61", NULL);
+                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("not set 61"), NULL);
                         return -1;
                     }
-                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "set field 61", NULL);
+                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("set field 61"), NULL);
                     break;
 
                 case 62:  //<! Private Use
                     ret = reqPriData62(iso8583Message, transaction);
                     if (ret < 0) {
-                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "not set 62", NULL);
+                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("not set 62"), NULL);
                         return -1;
                     }
-                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "set field 62", NULL);
+                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("set field 62"), NULL);
                     break;
 
                 case 63:  //<! Private Use
                     ret = reqPriData63(iso8583Message, transaction);
                     if (ret < 0) {
-                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "not set 63", NULL);
+                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("not set 63"), NULL);
                         return -1;
                     }
-                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "set field 63", NULL);
+                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("set field 63"), NULL);
                     break;
 
                 case 64:  //<! Message Auth. Code
                     ret = reqMac(iso8583Message);
                     if (ret < 0) {
-                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "not set 64", NULL);
+                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("not set 64"), NULL);
                         return -1;
                     }
-                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "set field 64", NULL);
+                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("set field 64"), NULL);
                     break;
 
                 default:  //<! No function assigned ,error
                           // goto lblKO;
 
-                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "No function assigned ,error", NULL);
+                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("No function assigned ,error"), NULL);
                     return -1;
             }
         }
@@ -2552,8 +2552,8 @@ int iso8583Message_pack(Iso8583Message* iso8583Message, Transaction* transaction
         // iso8583_debug(iso8583Message);
         uint8_t hexString[1024 + 1] = {0};
         iso8583Message_toHexString(iso8583Message, hexString, ARRAY_LENGTH(hexString));
-        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, NULL, "hexString: %s", hexString);
-        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, NULL, "------------->>>>>>>>>>>>>>>>>>>>>>>>");
+        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, NULL, (int8_t *)("hexString: %s"), hexString);
+        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, NULL, (int8_t *)("------------->>>>>>>>>>>>>>>>>>>>>>>>"));
     }
 #endif
     return 0;
@@ -2565,7 +2565,7 @@ uint16_t iso8583Message_packTransactionToUint8Array(Transaction* thisTransaction
     Iso8583Message iso8583Message = {0};
     iso8583Message_iso8583Message(&iso8583Message, outputByteArray + 2, outputByteArrayTotalLength - 2);
     int ret = iso8583Message_pack(&iso8583Message, thisTransaction);
-    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, NULL, "ret: %s", string_boolalpha((ret >= 0)));
+    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, NULL, (int8_t *)("ret: %s"), string_boolalpha((ret >= 0)));
     if (ret < 0) return 0;
     iso8583Message_packLengthIntoSendingBuffer(&iso8583Message, outputByteArray, 2);
     uint16_t outputByteArrayRealLength = iso8583Message.__byte__array__length__ + 2;
@@ -2621,10 +2621,10 @@ static int resPan(const uint8_t* res, Transaction* inputTransaction) {
     if (!res || !inputTransaction) return -1;
 
     uint8_t inputPan[_LEN_PAN + 1] = {0};
-    magneticCard_getCardNumberByTrack2(inputPan,ARRAY_LENGTH(inputPan),inputTransaction->track2);
+    magneticCard_getCardNumberByTrack2(inputPan,ARRAY_LENGTH(inputPan),(uint8_t *)(inputTransaction->track2));
 
     uint8_t panString[_LEN_PAN + 1] = {0};
-    int ret = bin2hex(panString, res, _LEN_PAN / 2);
+    int ret = bin2hex((char *)(panString), res, _LEN_PAN / 2);
     if (ret < 0) return -1;
 
     if (memcmp(panString + 2, inputPan, _LEN_PAN / 2) != 0)
@@ -2634,10 +2634,10 @@ static int resPan(const uint8_t* res, Transaction* inputTransaction) {
 static int resPrcCde(const uint8_t* res, Transaction* transaction) {
     if (!res || !transaction) return -1;
     uint8_t processCodeString[(_LEN_PRCCDE * 2) + 1] = {0};
-    sprintf(processCodeString, "%06d", transaction->processCode);
+    sprintf((char *)(processCodeString), "%06d", transaction->processCode);
 
     uint8_t prcCde[_LEN_PRCCDE + 1] = {0};
-    hex2bin(prcCde, processCodeString, _LEN_PRCCDE);
+    hex2bin(prcCde, (const char *)(processCodeString), _LEN_PRCCDE);
     return (memcmp(prcCde, res, _LEN_PRCCDE) == 0) ? _LEN_PRCCDE : -1;
 }
 static int resAmount(const uint8_t* res, char* pAmt) {
@@ -2712,7 +2712,7 @@ static int resCurrentTime(const uint8_t* res, Transaction* pti) {
     dt.minute = atoi(timeMin);
     dt.second = atoi(timeSec);
 
-    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "Setting Time", NULL);
+    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("Setting Time"), NULL);
     // terminal_setDateTime(&dt);
     memcpy(&pti->gregorianDateTime, &dt, sizeof(dt));
     return size;
@@ -2731,7 +2731,7 @@ static int resCurrentDate(const uint8_t* res, Transaction* pti) {
     }
 
     uint8_t date[(size * 2) + 1] = {0};
-    int ret = bin2hex(date, res, size);
+    int ret = bin2hex((char *)(date), res, size);
     if (ret < 0) return -1;
 
     DateTime dt;
@@ -2740,17 +2740,17 @@ static int resCurrentDate(const uint8_t* res, Transaction* pti) {
     memcpy(&dt, &pti->gregorianDateTime, sizeof(dt));
 
     uint8_t dateMon[3] = {0};
-    strncpy(dateMon, date, 2);
+    strncpy((char *)(dateMon), (const char *)(date), 2);
     dateMon[2] = '\0';
 
     uint8_t dateDay[3] = {0};
-    strncpy(dateDay, date + 2, 2);
+    strncpy((char *)(dateDay), (const char *)(date + 2), 2);
     dateDay[2] = '\0';
 
-    dt.month = atoi(dateMon);
-    dt.day = atoi(dateDay);
+    dt.month = atoi((const char *)(dateMon));
+    dt.day = atoi((const char *)(dateDay));
 
-    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "Setting Date", NULL);
+    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("Setting Date"), NULL);
     // terminal_setDateTime(&dt);
     memcpy(&pti->gregorianDateTime, &dt, sizeof(dt));
     dateTime_convertDateFromGregorianToPersian(&pti->solarDateTime, &pti->gregorianDateTime);
@@ -2787,7 +2787,7 @@ static int resRetRefNum(const uint8_t* res, uint8_t* sRefrenceNum) {
     memset(rrn, 0, _LEN_RRN + 1);
     memcpy(rrn, res, _LEN_RRN);
     // BUGGY: if needed to save rrn do it now
-    strcpy(sRefrenceNum, rrn);
+    strcpy((char *)(sRefrenceNum), (const char *)(rrn));
     return _LEN_RRN;
 }
 static int resAutIdRes(const uint8_t* res, uint8_t* sAutIdRes) {
@@ -2797,7 +2797,7 @@ static int resAutIdRes(const uint8_t* res, uint8_t* sAutIdRes) {
     memset(autIdRes, 0, _LEN_AUTHID_RES + 1);
     memcpy(autIdRes, res, _LEN_AUTHID_RES);
     // BUGGY: if needed to save AuthIDRes do it now
-    strcpy(sAutIdRes, autIdRes);
+    strcpy((char *)(sAutIdRes), (const char *)(autIdRes));
     return _LEN_AUTHID_RES;
 }
 static int resResCde(const uint8_t* res, int* pResCode) {
@@ -2807,7 +2807,7 @@ static int resResCde(const uint8_t* res, int* pResCode) {
     memset(resCde, 0, sizeof(resCde));
     memcpy(resCde, res, _LEN_RESCDE);
     //// BUGGY: if needed to save response code, do it now
-    int ret = atoi(resCde);
+    int ret = atoi((const char *)(resCde));
     *pResCode = ret;
     return _LEN_RESCDE;
 }
@@ -2856,7 +2856,7 @@ static int resMerchantID(const uint8_t* res, uint8_t* merchantId) {
             // strcpy((char*)merchantID, merchantId);
             break;
         default:
-            strcpy((char*)merchantID, merchantId);
+            strcpy((char*)merchantID, (const char *)(merchantId));
             break;
     }
 
@@ -2951,7 +2951,7 @@ static int resPriData60(const uint8_t* res, Transaction* pti) {
     bin2hex((char*)tmp, res + idx, lenTemp);
     tmp[lenSerial] = 0;
     // BUGGY: if needed to save charge serial do it here
-    strcpy(pti->serialCode, (uint8_t*)tmp);
+    strcpy(pti->serialCode, (const char *)((uint8_t*)tmp));
 
     idx += lenTemp;
 
@@ -3042,10 +3042,10 @@ int32_t iso8583Message_unpack(uint8_t thisByteArray[], uint16_t thisByteArrayLen
 
 #ifdef DEBUG_LEVEL_ON_ISO8583
     {
-        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "recieving message to network<<<<<<<<<<<<<<<<<<<<<<<<<<<<<--------------------------------", NULL);
+        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("recieving message to network<<<<<<<<<<<<<<<<<<<<<<<<<<<<<--------------------------------"), NULL);
         uint8_t hexString[ISO_8583_MAXIMUM_BUFFER_LENGTH] = {0};
         uint8array_to_hexstring(hexString, ARRAY_LENGTH(hexString), thisByteArray, thisByteArrayLength);
-        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, NULL, "hexString: %s", hexString);
+        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, NULL, (int8_t *)("hexString: %s"), hexString);
     }
 #endif
 
@@ -3054,7 +3054,7 @@ int32_t iso8583Message_unpack(uint8_t thisByteArray[], uint16_t thisByteArrayLen
     //================================================================================================
     // tpdu header
     if (thisByteArrayLength < _LEN_TPDU) {
-        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "tpdu error", NULL);
+        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("tpdu error"), NULL);
         return -1;
     }
     uint8_t t[_LEN_TPDU + 1] = {0};
@@ -3062,18 +3062,18 @@ int32_t iso8583Message_unpack(uint8_t thisByteArray[], uint16_t thisByteArrayLen
     if (ret < 0) {
         return -1;
     }
-    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "parsing tpdu, ", "tpdu length: %d", ret);
+    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("parsing tpdu, "), (int8_t *)("tpdu length: %d"), ret);
     ret = _LEN_TPDU;
     FORWARD(thisByteArray, pos, thisByteArrayLength, ret);
     //================================================================================================
     if (thisByteArrayLength < _LEN_MSG_TYPE) {
-        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "mti error", NULL);
+        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("mti error"), NULL);
         return -1;
     }
     uint8_t messageTypeIndicator[_LEN_MSG_TYPE] = {0};
     ret = resMsgTypId(thisByteArray, messageTypeIndicator, ARRAY_LENGTH(messageTypeIndicator));
     if (ret < 0) {
-        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "mti error", NULL);
+        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("mti error"), NULL);
         return -1;
     }
     FORWARD(thisByteArray, pos, thisByteArrayLength, ret);
@@ -3081,12 +3081,12 @@ int32_t iso8583Message_unpack(uint8_t thisByteArray[], uint16_t thisByteArrayLen
     //  bitmap
     uint8_t bmp[_LEN_MSG_BMP];
     if (thisByteArrayLength < _LEN_MSG_BMP) {
-        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "bitmap error", NULL);
+        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("bitmap error"), NULL);
         return -1;
     }
     ret = resBmp(thisByteArray, bmp, ARRAY_LENGTH(bmp));
     if (ret < 0) {
-        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "bitmap error", NULL);
+        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("bitmap error"), NULL);
         return -1;
     }
     FORWARD(thisByteArray, pos, thisByteArrayLength, ret);
@@ -3095,40 +3095,40 @@ int32_t iso8583Message_unpack(uint8_t thisByteArray[], uint16_t thisByteArrayLen
     // fetch fileds
     for (bitNumber = 2; bitNumber <= (_LEN_MSG_BMP * 8); bitNumber++) {
         if (bitTest(bmp, bitNumber)) {
-            debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, NULL, "bitNumber: %d", bitNumber);
+            debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, NULL, (int8_t *)("bitNumber: %d"), bitNumber);
             switch (bitNumber) {
                 case 1:
-                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "parsing bit  1, secondary bitmap exists", NULL);
+                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("parsing bit  1, secondary bitmap exists"), NULL);
                     break;
                 case 2:  //<! pan
                     if (ret < _LEN_PAN) {
-                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, NULL, NULL);
+                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, NULL, NULL);
                         return -1;
                     }
                     ret = resPan(thisByteArray, transaction);
                     if (ret < 0) {
-                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, NULL, NULL);
+                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, NULL, NULL);
                         return -1;
                     }
-                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "Parsing Pan", NULL);
+                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("Parsing Pan"), NULL);
                     break;
 
                 case 3:  //<! Processing Code
                     if (thisByteArrayLength < _LEN_PRCCDE) {
-                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, NULL, NULL);
+                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, NULL, NULL);
                         return -1;
                     }
                     ret = resPrcCde(thisByteArray, transaction);
                     if (ret < 0) {
-                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, NULL, NULL);
+                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, NULL, NULL);
                         return -1;
                     }
-                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "Parsing Processing code", NULL);
+                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("Parsing Processing code"), NULL);
                     break;
 
                 case 4:  //<! Amount, Trans.
                     if (thisByteArrayLength < _LEN_AMT) {
-                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, NULL, NULL);
+                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, NULL, NULL);
                         return -1;
                     }
                     switch (m_trn) {
@@ -3145,273 +3145,273 @@ int32_t iso8583Message_unpack(uint8_t thisByteArray[], uint16_t thisByteArrayLen
                             break;
                     }
                     if (ret < 0) {
-                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, NULL, NULL);
+                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, NULL, NULL);
                         return -1;
                     }
-                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "Parsing Amount", NULL);
+                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("Parsing Amount"), NULL);
                     break;
 
                 case 7:  //<! Private Use
                     ret = resField7(thisByteArray, transaction->field07);
                     if (ret < 0) {
-                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, NULL, NULL);
+                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, NULL, NULL);
                         return -1;
                     }
-                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "Parsing Field 7", NULL);
+                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("Parsing Field 7"), NULL);
                     break;
 
                 case 11:  //<! Systems Trace No
                     if (thisByteArrayLength < _LEN_SEQ_NUM) {
-                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, NULL, NULL);
+                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, NULL, NULL);
                         return -1;
                     }
                     ret = resSequenceNumber(thisByteArray, transaction->traceNumber);
                     if (ret < 0) {
-                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, NULL, NULL);
+                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, NULL, NULL);
                         return -1;
                     }
-                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "Parsing Stan", NULL);
+                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("Parsing Stan"), NULL);
                     break;
 
                 case 12:  //<! Time, Local Trans.
                     if (thisByteArrayLength < 3) {
-                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, NULL, NULL);
+                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, NULL, NULL);
                         return -1;
                     }
                     ret = resCurrentTime(thisByteArray, transaction);
                     if (ret < 0) {
-                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, NULL, NULL);
+                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, NULL, NULL);
                         return -1;
                     }
-                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "Parsing Time local", NULL);
+                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("Parsing Time local"), NULL);
                     break;
 
                 case 13:  //<! Date, Local Trans.
                     if (thisByteArrayLength < 2) {
-                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, NULL, NULL);
+                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, NULL, NULL);
                         return -1;
                     }
                     ret = resCurrentDate(thisByteArray, transaction);
                     if (ret < 0) {
-                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, NULL, NULL);
+                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, NULL, NULL);
                         return -1;
                     }
-                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "Parsing Date Local", NULL);
+                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("Parsing Date Local"), NULL);
                     break;
 
                 case 22:  //<! POS Entry Mode
                     if (thisByteArrayLength < _LEN_ENT_MODE) {
-                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, NULL, NULL);
+                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, NULL, NULL);
                         return -1;
                     }
                     ret = resEntryMode(thisByteArray);
                     if (ret < 0) {
-                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, NULL, NULL);
+                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, NULL, NULL);
                         return -1;
                     }
-                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "Parsing Pos entry mode", NULL);
+                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("Parsing Pos entry mode"), NULL);
                     break;
 
                 case 24:  //<! NII
                     if (thisByteArrayLength < (_LEN_NII / 2)) {
-                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, NULL, NULL);
+                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, NULL, NULL);
                         return -1;
                     }
                     ret = resNii(thisByteArray);
                     if (ret < 0) {
-                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, NULL, NULL);
+                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, NULL, NULL);
                         return -1;
                     }
-                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "Parsing nii", NULL);
+                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("Parsing nii"), NULL);
                     break;
 
                 case 25:  //<! POS Condition Code
                     if (thisByteArrayLength < 1) {
-                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, NULL, NULL);
+                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, NULL, NULL);
                         return -1;
                     }
                     ret = resConditionCode(thisByteArray);
                     if (ret < 0) {
-                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, NULL, NULL);
+                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, NULL, NULL);
                         return -1;
                     }
-                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "Parsing pos Condition code", NULL);
+                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("Parsing pos Condition code"), NULL);
                     break;
 
                 case 35:  //<! Private Use
                     ret = resPriData35(thisByteArray);
                     if (thisByteArrayLength < 0) {
-                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, NULL, NULL);
+                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, NULL, NULL);
                         return -1;
                     }
-                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "Parsing field 35", NULL);
+                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("Parsing field 35"), NULL);
                     break;
 
                 case 37:  //<! Retrieval Ref. No.
                     if (thisByteArrayLength < _LEN_RRN) {
-                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, NULL, NULL);
+                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, NULL, NULL);
                         return -1;
                     }
-                    ret = resRetRefNum(thisByteArray, transaction->referenceNumber);
+                    ret = resRetRefNum(thisByteArray, (uint8_t *)(transaction->referenceNumber));
                     if (ret < 0) {
-                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, NULL, NULL);
+                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, NULL, NULL);
                         return -1;
                     }
-                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "Parsing rrn", NULL);
+                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("Parsing rrn"), NULL);
                     break;
 
                 case 38:  //<! Auth. Id. Response
                     if (thisByteArrayLength < _LEN_AUTHID_RES) {
-                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, NULL, NULL);
+                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, NULL, NULL);
                         return -1;
                     }
-                    ret = resAutIdRes(thisByteArray, transaction->szAutIdRes);
+                    ret = resAutIdRes(thisByteArray, (uint8_t *)(transaction->szAutIdRes));
                     if (ret < 0) {
-                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, NULL, NULL);
+                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, NULL, NULL);
                         return -1;
                     }
-                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "Parsing Authorization Id", NULL);
+                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("Parsing Authorization Id"), NULL);
                     break;
 
                 case 39:  //<! Response Code
                     if (thisByteArrayLength < _LEN_RESCDE) {
-                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, NULL, NULL);
+                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, NULL, NULL);
                         return -1;
                     }
                     ret = resResCde(thisByteArray, &transaction->actionCode);
                     if (ret < 0) {
-                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, NULL, NULL);
+                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, NULL, NULL);
                         return -1;
                     }
-                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "Parsing Response Code", NULL);
+                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("Parsing Response Code"), NULL);
                     break;
 
                 case 41:  //<! Terminal Id
                     if (thisByteArrayLength < _LEN_TERMINALID) {
-                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, NULL, NULL);
+                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, NULL, NULL);
                         return -1;
                     }
                     ret = resTerminalID(thisByteArray, transaction->terminalId);
                     if (ret < 0) {
-                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, NULL, NULL);
+                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, NULL, NULL);
                         return -1;
                     }
-                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "Parsing terminal id", NULL);
+                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("Parsing terminal id"), NULL);
                     break;
 
                 case 42:  //<! Card Acq. Id
                     if (thisByteArrayLength < _LEN_MERCHANTID) {
-                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, NULL, NULL);
+                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, NULL, NULL);
                         return -1;
                     }
-                    ret = resMerchantID(thisByteArray, transaction->merchantId);
+                    ret = resMerchantID(thisByteArray, (uint8_t *)(transaction->merchantId));
                     if (ret < 0) {
-                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, NULL, NULL);
+                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, NULL, NULL);
                         return -1;
                     }
-                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "Parsing merchant id", NULL);
+                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("Parsing merchant id"), NULL);
                     break;
 
                 case 46:
-                    ret = resPriData46(thisByteArray, transaction->field46);
+                    ret = resPriData46(thisByteArray, (uint8_t *)(transaction->field46));
                     if (ret < 0) {
-                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, NULL, NULL);
+                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, NULL, NULL);
                         return -1;
                     }
-                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "Parsing field 46", NULL);
+                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("Parsing field 46"), NULL);
                     break;
                 case 48:
                     switch (transaction->cIsoMsgType) {
                         default:
                             // ret = resPriData62(thisByteArray, transaction);
-                            ret = resPriData48(thisByteArray, transaction->field48);
+                            ret = resPriData48(thisByteArray, (uint8_t *)(transaction->field48));
                             break;
                     }
                     if (ret < 0) {
-                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, NULL, NULL);
+                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, NULL, NULL);
                         return -1;
                     }
-                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "Parsing Field 48, ", "transaction->field48: %s", transaction->field48);
+                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("Parsing Field 48, "), (int8_t *)("transaction->field48: %s"), transaction->field48);
                     break;
 
                 case 52:  //<! Private Use
                     ret = 8;
                     if (ret < 0) {
-                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, NULL, NULL);
+                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, NULL, NULL);
                         return -1;
                     }
-                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "Parsing pin block", NULL);
+                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("Parsing pin block"), NULL);
                     break;
 
                 case 54:  //<! Private Use
                     ret = resPriData54(thisByteArray);
                     if (ret < 0) {
-                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, NULL, NULL);
+                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, NULL, NULL);
                         return -1;
                     }
-                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "Parsing Field 54", NULL);
+                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("Parsing Field 54"), NULL);
                     break;
 
                 case 55:  //<! Private Use
                     ret = resPriData55(thisByteArray);
                     if (ret < 0) {
-                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, NULL, NULL);
+                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, NULL, NULL);
                         return -1;
                     }
-                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "Parsing Field 55", NULL);
+                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("Parsing Field 55"), NULL);
                     break;
 
                 case 60:  //<! Private Use
                     ret = resPriData60(thisByteArray, transaction);
                     if (ret < 0) {
-                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, NULL, NULL);
+                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, NULL, NULL);
                         return -1;
                     }
-                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "Parsing Field  60", NULL);
+                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("Parsing Field  60"), NULL);
                     break;
 
                 case 61:  //<! Private Use
                     ret = resPriData61(thisByteArray);
                     if (ret < 0) {
-                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, NULL, NULL);
+                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, NULL, NULL);
                         return -1;
                     }
-                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "Parsing Field 61", NULL);
+                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("Parsing Field 61"), NULL);
                     break;
 
                 case 62:  //<! Private Use
                     ret = resPriData62(thisByteArray, transaction);
                     if (ret < 0) {
-                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, NULL, NULL);
+                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, NULL, NULL);
                         return -1;
                     }
-                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "Parsing Field 62", NULL);
+                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("Parsing Field 62"), NULL);
                     break;
 
                 case 63:  //<! Private Use
                     ret = resPriData63(thisByteArray, transaction);
                     if (ret < 0) {
-                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, NULL, NULL);
+                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, NULL, NULL);
                         return -1;
                     }
-                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "Parsing Field 63", NULL);
+                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("Parsing Field 63"), NULL);
                     break;
 
                 case 64:  //<! Message Auth. Code
                     if (thisByteArrayLength < _LEN_MACBLK) {
-                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, NULL, NULL);
+                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, NULL, NULL);
                         return -1;
                     }
                     ret = resMac(thisByteArray - pos + _LEN_TPDU, pos - _LEN_TPDU);
                     if (ret < 0) {
-                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, NULL, NULL);
+                        debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, NULL, NULL);
                         return -1;
                     }
-                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, "Parsing Mac", NULL);
+                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("Parsing Mac"), NULL);
                     break;
 
                 default:  //<! No function assigned ,error
-                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__, __LINE__, NULL, NULL);
+                    debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, NULL, NULL);
                     return -1;
             }
             // MOVE;

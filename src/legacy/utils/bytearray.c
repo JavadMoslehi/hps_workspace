@@ -417,7 +417,7 @@ const uint8_t* bytearray_read_cstr(bytearray_t* ba, size_t* pos)
     if (!null_pos) return NULL;
     size_t len = null_pos - start;
     *pos += len + 1;
-    return start;
+    return (const uint8_t *)(start);
 }
 
 // پرش و چک

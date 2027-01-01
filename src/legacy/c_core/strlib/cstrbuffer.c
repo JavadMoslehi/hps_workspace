@@ -22,7 +22,7 @@ bool cstrbuffer_append_cstrview(cstrbuffer_t* b, cstrview_t v) {
 }
 
 bool cstrbuffer_append_cstr(cstrbuffer_t* b, const uint8_t* s) {
-    size_t n = strlen(s);
+    size_t n = strlen((const char *)(s));
     if (b->len + n >= b->capacity) return false;
     memcpy(b->buf + b->len, s, n);
     b->len += n;

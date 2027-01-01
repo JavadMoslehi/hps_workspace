@@ -240,17 +240,17 @@ uint8_t* bigint_to_string(bigint_t *a, uint8_t* output_string, size_t output_str
 //		return output_string ? output_string : NULL;
 //	}
     if (bigint_is_zero(a)) {
-    	string_append_string(output_string,output_string_total_capacity, "%s", "0");
+    	string_append_string(output_string,output_string_total_capacity, (const uint8_t *)("%s"), (const uint8_t *)("0"));
         return output_string;
     }
     if (a->sign < 0) {
-    	snprintf(output_string+string_length(output_string),output_string_total_capacity, "%s", "-");
+    	snprintf((char *)(output_string+string_length(output_string)),output_string_total_capacity, "%s", "-");
     }
     // پرینت خانه‌ی آخر بدون صفرهای پیشرو
-    sprintf(output_string+string_length(output_string), "%u", a->data[a->size - 1]);
+    sprintf((char *)(output_string+string_length(output_string)), "%u", a->data[a->size - 1]);
     // بقیه خانه‌ها با width ثابت (BIGINT_BASE_DIGITS) و صفر پر می‌کنیم
     for (size_t i = a->size; i-- > 1;) {
-    	sprintf(output_string+string_length(output_string),"%0*u", BIGINT_BASE_DIGITS, a->data[i - 1]);
+    	sprintf((char *)(output_string+string_length(output_string)),"%0*u", BIGINT_BASE_DIGITS, a->data[i - 1]);
     }
 	return output_string;
 }

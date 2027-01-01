@@ -13,7 +13,7 @@ TagCurrencyTypeAmount* tagCurrencyTypeAmount_reset(TagCurrencyTypeAmount* __this
 void tagCurrencyTypeAmount_setTag(TagCurrencyTypeAmount* __this__, uint8_t* tag) {
     if (__this__ && string_has_content(tag)) {
         memset(__this__->tag, 0, sizeof(__this__->tag));
-        strncpy(__this__->tag, tag, STRING_GET_TOTAL_CAPACITY_CAN_BE_WRITTEN(__this__->tag, tag));
+        strncpy((char *)(__this__->tag), (const char *)(tag), STRING_GET_TOTAL_CAPACITY_CAN_BE_WRITTEN(__this__->tag, tag));
     }
 }
 uint8_t* tagCurrencyTypeAmount_getTag(TagCurrencyTypeAmount* __this__) {
@@ -23,7 +23,7 @@ uint8_t* tagCurrencyTypeAmount_getTag(TagCurrencyTypeAmount* __this__) {
 void tagCurrencyTypeAmount_setCurrency(TagCurrencyTypeAmount* __this__, uint8_t* currency) {
     if (__this__ && string_has_content(currency)) {
         memset(__this__->currency, 0, sizeof(__this__->currency));
-        strncpy(__this__->currency, currency, STRING_GET_TOTAL_CAPACITY_CAN_BE_WRITTEN(__this__->currency, currency));
+        strncpy((char *)(__this__->currency), (const char *)(currency), STRING_GET_TOTAL_CAPACITY_CAN_BE_WRITTEN(__this__->currency, currency));
     }
 }
 uint8_t* tagCurrencyTypeAmount_getCurrency(TagCurrencyTypeAmount* __this__) {
@@ -33,7 +33,7 @@ uint8_t* tagCurrencyTypeAmount_getCurrency(TagCurrencyTypeAmount* __this__) {
 void tagCurrencyTypeAmount_setType(TagCurrencyTypeAmount* __this__, uint8_t* type) {
     if (__this__ && string_has_content(type)) {
         memset(__this__->type, 0, sizeof(__this__->type));
-        strncpy(__this__->type, type, STRING_GET_TOTAL_CAPACITY_CAN_BE_WRITTEN(__this__->type, type));
+        strncpy((char *)(__this__->type), (const char *)(type), STRING_GET_TOTAL_CAPACITY_CAN_BE_WRITTEN(__this__->type, type));
     }
 }
 uint8_t* tagCurrencyTypeAmount_getType(TagCurrencyTypeAmount* __this__) {
@@ -43,7 +43,7 @@ uint8_t* tagCurrencyTypeAmount_getType(TagCurrencyTypeAmount* __this__) {
 void tagCurrencyTypeAmount_setAmount(TagCurrencyTypeAmount* __this__, uint8_t* amount) {
     if (__this__ && string_has_content(amount)) {
         memset(__this__->amount, 0, sizeof(__this__->amount));
-        strncpy(__this__->amount, amount, STRING_GET_TOTAL_CAPACITY_CAN_BE_WRITTEN(__this__->amount, amount));
+        strncpy((char *)(__this__->amount), (const char *)(amount), STRING_GET_TOTAL_CAPACITY_CAN_BE_WRITTEN(__this__->amount, amount));
     }
 }
 uint8_t* tagCurrencyTypeAmount_getAmount(TagCurrencyTypeAmount* __this__) {
@@ -62,8 +62,8 @@ TagCurrencyTypeAmount* tagCurrencyTypeAmount_tagCurrencyTypeAmount(TagCurrencyTy
 }
 //=================================================================================================================================
 uint8_t* tagCurrencyTypeAmount_toString(TagCurrencyTypeAmount* __this__, uint8_t* outputString, size_t outputSringTotalCapacity, bool simpleFormatStringStatus) {
-    uint8_t* simpleFormatString = "%s%s%s%s";
-    uint8_t* completeFormatString = "[TagCurrencyTypeAmount: [tag: %s], [curency: %s], [type: %s], [amount: %s]]";
+    uint8_t* simpleFormatString = (uint8_t *)("%s%s%s%s");
+    uint8_t* completeFormatString = (uint8_t *)("[TagCurrencyTypeAmount: [tag: %s], [curency: %s], [type: %s], [amount: %s]]");
 
     uint8_t* formatString = NULL;
 
@@ -76,13 +76,13 @@ uint8_t* tagCurrencyTypeAmount_toString(TagCurrencyTypeAmount* __this__, uint8_t
             break;
     }
 
-    int64_t minimumCapacity = ((string_length(formatString) - (4 * string_length("%s")) + (TAG_CURRENCY_TYPE_AMOUNT_LENGTH_OF_TAG_STRING + TAG_CURRENCY_TYPE_AMOUNT_LENGTH_OF_CURRENCY_STRING + TAG_CURRENCY_TYPE_AMOUNT_LENGTH_OF_TYPE_STRING + TAG_CURRENCY_TYPE_AMOUNT_LENGTH_OF_AMOUNT_STRING)));
+    int64_t minimumCapacity = ((string_length(formatString) - (4 * string_length((const uint8_t *)("%s"))) + (TAG_CURRENCY_TYPE_AMOUNT_LENGTH_OF_TAG_STRING + TAG_CURRENCY_TYPE_AMOUNT_LENGTH_OF_CURRENCY_STRING + TAG_CURRENCY_TYPE_AMOUNT_LENGTH_OF_TYPE_STRING + TAG_CURRENCY_TYPE_AMOUNT_LENGTH_OF_AMOUNT_STRING)));
 
     if (!__this__ || !outputSringTotalCapacity || (((int64_t)outputSringTotalCapacity - 1) <= minimumCapacity)) {
         return OPERATOR_TERNARY_CONDITIONAL(outputString, outputString, NULL);
     }
-    sprintf(outputString,
-            formatString,
+    sprintf((char *)(outputString),
+            (const char *)(formatString),
             tagCurrencyTypeAmount_getTag(__this__),
             tagCurrencyTypeAmount_getCurrency(__this__),
             tagCurrencyTypeAmount_getType(__this__),
@@ -97,27 +97,27 @@ bool tagCurrencyTypeAmount_parseByTagAndCurrency(TagCurrencyTypeAmount* __this__
     }
     //==============================================================================================================
     uint8_t foundString[(TAG_CURRENCY_TYPE_AMOUNT_LENGTH_OF_TAG_STRING + TAG_CURRENCY_TYPE_AMOUNT_LENGTH_OF_CURRENCY_STRING + TAG_CURRENCY_TYPE_AMOUNT_LENGTH_OF_TYPE_STRING + TAG_CURRENCY_TYPE_AMOUNT_LENGTH_OF_AMOUNT_STRING) + 1] = {0};
-    strcpy(foundString + string_length(foundString), inputSearchTag);
-    strcpy(foundString + string_length(foundString), inputSearchCurrency);
+    strcpy((char *)(foundString + string_length(foundString)), (const char *)(inputSearchTag));
+    strcpy((char *)(foundString + string_length(foundString)), (const char *)(inputSearchCurrency));
     int64_t index = string_index_of_string(inputAsciiString, foundString);
     if (index < 0) {
         return result;
     }
     //==============================================================================================================
     memset(foundString, 0, sizeof(foundString));
-    strncpy(foundString, inputAsciiString + index, sizeof(foundString) - 1);
+    strncpy((char *)(foundString), (const char *)(inputAsciiString + index), sizeof(foundString) - 1);
     //==============================================================================================================
     uint8_t tag[(TAG_CURRENCY_TYPE_AMOUNT_LENGTH_OF_TAG_STRING) + 1] = {0};
-    strncpy(tag, foundString, sizeof(tag) - 1);
+    strncpy((char *)(tag), (const char *)(foundString), sizeof(tag) - 1);
 
     uint8_t currency[(TAG_CURRENCY_TYPE_AMOUNT_LENGTH_OF_CURRENCY_STRING) + 1] = {0};
-    strncpy(currency, foundString + string_length(tag), sizeof(currency) - 1);
+    strncpy((char *)(currency), (const char *)(foundString + string_length(tag)), sizeof(currency) - 1);
 
     uint8_t type[(TAG_CURRENCY_TYPE_AMOUNT_LENGTH_OF_TYPE_STRING) + 1] = {0};
-    strncpy(type, foundString + string_length(tag) + string_length(currency), sizeof(type) - 1);
+    strncpy((char *)(type), (const char *)(foundString + string_length(tag) + string_length(currency)), sizeof(type) - 1);
 
     uint8_t amount[(TAG_CURRENCY_TYPE_AMOUNT_LENGTH_OF_AMOUNT_STRING) + 1] = {0};
-    strncpy(amount, foundString + string_length(tag) + string_length(currency) + string_length(type), sizeof(amount) - 1);
+    strncpy((char *)(amount), (const char *)(foundString + string_length(tag) + string_length(currency) + string_length(type)), sizeof(amount) - 1);
     //==============================================================================================================
     tagCurrencyTypeAmount_reset(__this__);
     tagCurrencyTypeAmount_tagCurrencyTypeAmount(__this__, tag, currency, type, amount);

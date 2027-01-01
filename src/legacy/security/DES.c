@@ -900,9 +900,9 @@ void des_encrypt_pf_full(char* _fulltext, char* _key, char* _cipher, bool PAD) {
 bool des_cryptoHexString(uint8_t* outputHexString, size_t outputHexStringTotalCapacity, uint8_t* inputHexString, uint8_t* keyHexString, bool isCryptoModeEncrypting) {
     if (
         (!outputHexString || outputHexStringTotalCapacity <= 0) ||
-        (!inputHexString || (strlen(inputHexString) == 0)) ||
-        (outputHexStringTotalCapacity - 1 < strlen(inputHexString)) ||
-        (!keyHexString || (strlen(keyHexString) == 0))) {
+        (!inputHexString || (strlen((const char *)(inputHexString)) == 0)) ||
+        (outputHexStringTotalCapacity - 1 < strlen((const char *)(inputHexString))) ||
+        (!keyHexString || (strlen((const char *)(keyHexString)) == 0))) {
         return false;
     }
     pv_DES(isCryptoModeEncrypting ? 1 : -1, 'H', inputHexString, keyHexString, outputHexString);

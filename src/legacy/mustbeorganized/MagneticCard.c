@@ -14,7 +14,7 @@ uint8_t* magneticCard_getCardNumberByTrack2(uint8_t outputCardNumbr[], size_t ou
         }
     }
     memset(outputCardNumbr, 0, outputCardNumbrTotalCapacity);
-    strncpy(outputCardNumbr, inputTrack2, length);
+    strncpy((char *)(outputCardNumbr), (const char *)(inputTrack2), length);
     return outputCardNumbr;
 }
 uint8_t* magneticCard_getExpireDateByTrack2(uint8_t* outputExpireDate, size_t outputExpireDateTotalCapacity, uint8_t* inputTrack2) {
@@ -24,7 +24,7 @@ uint8_t* magneticCard_getExpireDateByTrack2(uint8_t* outputExpireDate, size_t ou
     uint8_t outputCardNumber[MAGNETIC_CARD_MAXIMUM_LENGTH_OF_PAN + 1] = {0};
     magneticCard_getCardNumberByTrack2(outputCardNumber, ARRAY_LENGTH(outputCardNumber), inputTrack2);
     memset(outputExpireDate, 0, outputExpireDateTotalCapacity);
-    strncpy(outputExpireDate, inputTrack2 + string_length(outputCardNumber) + 1, MAGNETIC_CARD_LENGTH_OF_EXPIRE_DATE);
+    strncpy((char *)(outputExpireDate), (const char *)(inputTrack2 + string_length(outputCardNumber) + 1), MAGNETIC_CARD_LENGTH_OF_EXPIRE_DATE);
     outputExpireDate[MAGNETIC_CARD_LENGTH_OF_EXPIRE_DATE] = '\0';
     return outputExpireDate;
 }

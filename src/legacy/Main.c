@@ -427,7 +427,7 @@ long string_convertHexStringToLong(const char *inputString) {
 	return (long) string_convertHexStringToLongLong(inputString);
 }
 unsigned long string_convertHexStringToUnsingedLong(const char *inputString) {
-	return (unsigned long) string_convertHexStringToUint64(inputString);
+	return (unsigned long) string_convertHexStringToUint64((const uint8_t *)(inputString));
 }
 //------------------------------------------
 int string_convertDecimalStringToInt(const char *inputString) {
@@ -440,7 +440,7 @@ int string_convertHexStringToInt(const char *inputString) {
 	return (int) string_convertHexStringToLongLong(inputString);
 }
 unsigned int string_convertHexStringToUnsingedInt(const char *inputString) {
-	return (unsigned int) string_convertHexStringToUint64(inputString);
+	return (unsigned int) string_convertHexStringToUint64((const uint8_t *)(inputString));
 }
 //------------------------------------------
 short string_convertDecimalStringToShort(const char *inputString) {
@@ -453,7 +453,7 @@ short string_convertHexStringToShort(const char *inputString) {
 	return (short) string_convertHexStringToLongLong(inputString);
 }
 unsigned short string_convertHexStringToUnsingedShort(const char *inputString) {
-	return (unsigned short) string_convertHexStringToUint64(inputString);
+	return (unsigned short) string_convertHexStringToUint64((const uint8_t *)(inputString));
 }
 //------------------------------------------
 char string_convertDecimalStringToChar(const char *inputString) {
@@ -466,7 +466,7 @@ char string_convertHexStringToChar(const char *inputString) {
 	return (char) string_convertHexStringToLongLong(inputString);
 }
 unsigned char string_convertHexStringToUnsingedChar(const char *inputString) {
-	return (unsigned char) string_convertHexStringToUint64(inputString);
+	return (unsigned char) string_convertHexStringToUint64((const uint8_t *)(inputString));
 }
 void demo_string_convertToNumber() {
 	char decimalString[] = "18446744073709551615";
@@ -489,7 +489,7 @@ void demo_string_convertToNumber() {
 
 	unsigned long long unsignedLongLong = string_convertDecimalStringToUnsignedLongLong(decimalString);
 	fprintf(stdout, "%lld\n", unsignedLongLong);
-	unsignedLongLong = string_convertHexStringToUint64(hexString);
+	unsignedLongLong = string_convertHexStringToUint64((const uint8_t *)(hexString));
 	fprintf(stdout, "%llX\n", unsignedLongLong);
 }
 
@@ -540,7 +540,7 @@ size_t fmtPad_convertedByMe(char *thisString, int len, char chr) {
 		return thisStringLength;  // string is long enough - nothing to pad
 	}
 
-	uint8_t *pointerToStartOfPadding = thisString; // ptr will pont to the start of padding
+	uint8_t *pointerToStartOfPadding = (uint8_t *)(thisString); // ptr will pont to the start of padding
 	if (padDirection == PAD_DIRECTION_LEFT)
 		memmove(thisString + len - thisStringLength, thisString, thisStringLength); // left padding: move characters to the right
 	else
@@ -807,7 +807,7 @@ void string_append(char thisString[], int thisStringTotalSize, const char inputS
 		// strlen(inputString) + 2); to fill with zeros: memset(buf, 0, 100);
 
 		strncpy(buf, thisString, index);  // copy at most first index characters
-		int len = string_length(buf);
+		int len = string_length((const uint8_t *)(buf));
 		strcpy(buf + len, inputString);  // copy all of inputString[] at the end
 		len += strlen(inputString); // increase the length by length of inputString[]
 		strcpy(buf + len, thisString + index);  // copy the rest
@@ -1581,16 +1581,16 @@ void student_write(FILE *inputFileStream, Student studentArray[], long long stud
 //----------------------------------------------------------------------------------------------------------------------------------------------
 
 char* const faraSms_convertusernameToTrack2(char *outputTrack2String, long long outputTrack2StringTotalLength, const char *const inputUsername) {
-	fmtPad_convertedByMe(outputTrack2String + string_length(outputTrack2String), 8, '0');
+	fmtPad_convertedByMe(outputTrack2String + string_length((const uint8_t *)(outputTrack2String)), 8, '0');
 	fprintf(stdout, "outputTrack2String: %s\n", outputTrack2String);
 
-	strcpy(outputTrack2String + string_length(outputTrack2String), inputUsername);
+	strcpy(outputTrack2String + string_length((const uint8_t *)(outputTrack2String)), inputUsername);
 	fprintf(stdout, "outputTrack2String: %s\n", outputTrack2String);
 
-	strcpy(outputTrack2String + string_length(outputTrack2String), "=");
+	strcpy(outputTrack2String + string_length((const uint8_t *)(outputTrack2String)), "=");
 	fprintf(stdout, "outputTrack2String: %s\n", outputTrack2String);
 
-	fmtPad_convertedByMe(outputTrack2String + string_length(outputTrack2String), outputTrack2StringTotalLength - string_length(outputTrack2String) - 1, '0');
+	fmtPad_convertedByMe(outputTrack2String + string_length((const uint8_t *)(outputTrack2String)), outputTrack2StringTotalLength - string_length((const uint8_t *)(outputTrack2String)) - 1, '0');
 	fprintf(stdout, "outputTrack2String: %s\n", outputTrack2String);
 
 	return outputTrack2String;
@@ -1821,7 +1821,7 @@ void mustBeArranged() {
 
 //=====================================================================================================================================
 bool encoding_isIranSystem(const int8_t *const thisString) {
-	if (!string_has_content((char*) thisString)) {
+	if (!string_has_content((const uint8_t *)((char*) thisString))) {
 		return false;
 	}
 	uint8_t *p = (uint8_t*) thisString;
@@ -2044,7 +2044,7 @@ void linkedList_traverse() {
 		return;
 	} else {
 		while (temp != NULL) {
-			fprintf(stdout, "temp->data: %d, ", temp->data);
+			fprintf(stdout, "temp->data: %d, ", *temp->data);
 			temp = temp->next;
 		}
 
@@ -2109,7 +2109,7 @@ void linkedListDemo() {
 			linkedList_traverse();
 			break;
 		case 5:
-			fprintf(stdout, "count: %llu\n", linkedList_count(start));
+			fprintf(stdout, "count: %zu\n", linkedList_count(start));
 			fflush(stdout);
 			break;
 		case 6:
@@ -2207,12 +2207,12 @@ signed long long BcdToLongLong(unsigned char *pucBcd, unsigned char ucBcdLen) {
 }
 //============================================================================================================================================
 void encoding_convertToIranSystem(int8_t *utf8Text) {
-	size_t length = string_length(utf8Text);
+	size_t length = string_length((const uint8_t *)(utf8Text));
 	size_t i;
 	for (i = 0; i < length; i++) {
-		if (utf8Text[i] >= 180 && utf8Text[i] <= 219) {
+		if ((uint8_t)utf8Text[i] >= 180 && (uint8_t)utf8Text[i] <= 219) {
 			utf8Text[i] = utf8Text[i] - 96;
-		} else if (utf8Text[i] >= 220 && utf8Text[i] <= 252) {
+		} else if ((uint8_t)utf8Text[i] >= 220 && (uint8_t)utf8Text[i] <= 252) {
 			utf8Text[i] = utf8Text[i] - 160;
 		}
 	}
@@ -2220,20 +2220,21 @@ void encoding_convertToIranSystem(int8_t *utf8Text) {
 void encoding_convertToIranSystem_test() {
 	char persianText[] = "سلام دنیا";
 	printf("Original Text: %s\n", persianText);
-	debug_sendToFileStream(true, __FILE__, __FUNCTION__, __LINE__, NULL, "persianText: %s, string_length(persianText): %llu", persianText, string_length(persianText));
+	debug_sendToFileStream(true, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, NULL, (int8_t *)("persianText: %s, string_length(persianText): %llu"), persianText, string_length((const uint8_t *)(persianText)));
 
-	encoding_convertToIranSystem(persianText);
+	encoding_convertToIranSystem((int8_t *)(persianText));
 
 	printf("Converted Text: %s\n", persianText);
-	debug_sendToFileStream(true, __FILE__, __FUNCTION__, __LINE__, NULL, "persianText: %s, string_length(persianText): %llu", persianText, string_length(persianText));
-	debug_uint8Array_sendToFileStream(true, __FILE__, __FUNCTION__, __LINE__, "persianText: ", persianText, string_length(persianText), NULL);
+	debug_sendToFileStream(true, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, NULL, (int8_t *)("persianText: %s, string_length(persianText): %llu"), persianText, string_length((const uint8_t *)(persianText)));
+	debug_uint8Array_sendToFileStream(true, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("persianText: "), (int8_t *)(persianText), string_length((const uint8_t *)(persianText)), NULL);
 }
 void encoding_convertToUTF8_1(int8_t *text) {
-	int length = strlen(text);
+	int length = strlen((const char *)(text));
 	uint8_t utf8[4];  // UTF-8 can have up to 4 bytes per character
 
 	for (int i = 0; i < length; i++) {
-		if (text[i] >= 0x0600 && text[i] <= 0x06FF) {
+		uint16_t code = (uint8_t)text[i];
+		if (code >= 0x0600 && code <= 0x06FF) {
 			utf8[0] = 0xD8 + ((text[i] >> 8) & 0x07);
 			utf8[1] = 0x80 + (text[i] & 0x3F);
 			utf8[2] = 0;
@@ -2248,9 +2249,10 @@ void encoding_convertToUTF8(char *text) {
 	unsigned char utf8[4];  // UTF-8 can have up to 4 bytes per character
 
 	for (int i = 0; i < length; i++) {
-		if (text[i] >= 0x0600 && text[i] <= 0x06FF) {
-			utf8[0] = 0xD8 + ((text[i] & 0x03C0) >> 6);
-			utf8[1] = 0x80 + (text[i] & 0x03F);
+		uint16_t code = (uint8_t)text[i];
+		if (code >= 0x0600 && code <= 0x06FF) {
+			utf8[0] = 0xD8 + ((code & 0x03C0) >> 6);
+			utf8[1] = 0x80 + (code & 0x03F);
 			utf8[2] = 0x00;
 			utf8[3] = 0x00;
 			printf("utf8: %s", utf8);
@@ -2260,7 +2262,7 @@ void encoding_convertToUTF8(char *text) {
 }
 //--------------------------------------------------------------------------------------------------------------------------------------
 int64_t string_convertDecimalStringToNumber(char *__this__) {
-	if (string_is_empty(__this__)) {
+	if (string_is_empty((const uint8_t *)(__this__))) {
 		return 0xFFFFFFFFFFFFFFFF;
 	}
 	int64_t output = 0;
@@ -2286,8 +2288,8 @@ typedef enum {
 	MOBILE_PHONE_OPERATOR_TYPE_START = 0, MOBILE_PHONE_OPERATOR_TYPE_MCI, MOBILE_PHONE_OPERATOR_TYPE_MTN, MOBILE_PHONE_OPERATOR_TYPE_RIGHTEL, MOBILE_PHONE_OPERATOR_TYPE_END,
 } MobilePhoneOperatorType;
 
-uint8_t *mciNormalAmounts[] = { "11111", "22222", "666666666" };
-uint8_t *mciTopupAmounts[] = { "33333", "44444", };
+uint8_t *mciNormalAmounts[] = { (uint8_t *)("11111"), (uint8_t *)("22222"), (uint8_t *)("666666666") };
+uint8_t *mciTopupAmounts[] = { (uint8_t *)("33333"), (uint8_t *)("44444"), };
 // uint8_t mciNormalAmounts[][12 + 1] = {
 //     "11111",
 //     "22222",
@@ -2297,10 +2299,10 @@ uint8_t *mciTopupAmounts[] = { "33333", "44444", };
 //     "44444",
 // };
 
-uint8_t *mtnNormalAmounts[] = { "55555", "66666", };
-uint8_t *mtnTopupAmounts[] = { "77777", "88888", };
-uint8_t *rightelNormalAmounts[] = { "99999", "AAAAA", };
-uint8_t *rightelTopupAmounts[] = { "BBBBB", "CCCCC", };
+uint8_t *mtnNormalAmounts[] = { (uint8_t *)("55555"), (uint8_t *)("66666"), };
+uint8_t *mtnTopupAmounts[] = { (uint8_t *)("77777"), (uint8_t *)("88888"), };
+uint8_t *rightelNormalAmounts[] = { (uint8_t *)("99999"), (uint8_t *)("AAAAA"), };
+uint8_t *rightelTopupAmounts[] = { (uint8_t *)("BBBBB"), (uint8_t *)("CCCCC"), };
 
 typedef struct {
 	MobilePhoneOperatorType mobilePhoneOperatorType;
@@ -2355,93 +2357,93 @@ uint8_t* mobilePhoneOperatorInformation_getTopupAmountAtIndex(MobilePhoneOperato
 
 //=================================================================================================
 const uint8_t* getCardBankName(const uint8_t *cardOrPan) {
-	if (cardOrPan != NULL && strlen(cardOrPan) > 5) {
+	if (cardOrPan != NULL && strlen((const char *)(cardOrPan)) > 5) {
 		char sixFirstDigit[6 + 1];
-		strncpy(sixFirstDigit, cardOrPan, 6);
+		strncpy(sixFirstDigit, (const char *)(cardOrPan), 6);
 		sixFirstDigit[6] = '\0';
 		if (strcmp(sixFirstDigit, "16606") == 0) {
-			return "بانک مرکزی";
+			return (const uint8_t *)("بانک مرکزی");
 		}
 		if (strcmp(sixFirstDigit, "502806") == 0 || strcmp(sixFirstDigit, "504706") == 0) {
-			return "بانک شهر";
+			return (const uint8_t *)("بانک شهر");
 		} else if (strcmp(sixFirstDigit, "502908") == 0) {
-			return "بانک توسعه تعاون";
+			return (const uint8_t *)("بانک توسعه تعاون");
 		} else if (strcmp(sixFirstDigit, "502938") == 0) {
-			return "بانک دی";
+			return (const uint8_t *)("بانک دی");
 		} else if (strcmp(sixFirstDigit, "589210") == 0) {
-			return "بانک سپه";
+			return (const uint8_t *)("بانک سپه");
 		} else if (strcmp(sixFirstDigit, "589463") == 0) {
-			return "بانک رفاه";
+			return (const uint8_t *)("بانک رفاه");
 		} else if (strcmp(sixFirstDigit, "603769") == 0) {
-			return "بانک صادرات ایران";
+			return (const uint8_t *)("بانک صادرات ایران");
 		} else if (strcmp(sixFirstDigit, "603770") == 0 || strcmp(sixFirstDigit, "639217") == 0) {
-			return "بانک کشاورزی";
+			return (const uint8_t *)("بانک کشاورزی");
 		} else if (strcmp(sixFirstDigit, "603799") == 0) {
-			return "بانک ملی";
+			return (const uint8_t *)("بانک ملی");
 		} else if (strcmp(sixFirstDigit, "610433") == 0) {
-			return "بانک ملت";
+			return (const uint8_t *)("بانک ملت");
 		} else if (strcmp(sixFirstDigit, "621986") == 0) {
-			return "بانک سامان";
+			return (const uint8_t *)("بانک سامان");
 		} else if (strcmp(sixFirstDigit, "636214") == 0 || strcmp(sixFirstDigit, "186214") == 0) {
-			return "بانک آینده";
+			return (const uint8_t *)("بانک آینده");
 		} else if (strcmp(sixFirstDigit, "622106") == 0 || strcmp(sixFirstDigit, "627884") == 0 || strcmp(sixFirstDigit, "639194") == 0) {
-			return "بانک پارسیان";
+			return (const uint8_t *)("بانک پارسیان");
 		} else if (strcmp(sixFirstDigit, "627353") == 0 || strcmp(sixFirstDigit, "585983") == 0) {
-			return "بانک تجارت";
+			return (const uint8_t *)("بانک تجارت");
 		} else if (strcmp(sixFirstDigit, "627381") == 0) {
-			return "بانک سپه (انصار سابق)";
+			return (const uint8_t *)("بانک سپه (انصار سابق)");
 		} else if (strcmp(sixFirstDigit, "627412") == 0) {
-			return "بانک اقتصاد نوین";
+			return (const uint8_t *)("بانک اقتصاد نوین");
 		} else if (strcmp(sixFirstDigit, "627488") == 0 || strcmp(sixFirstDigit, "502910") == 0) {
-			return "بانک کارآفرین";
+			return (const uint8_t *)("بانک کارآفرین");
 		} else if (strcmp(sixFirstDigit, "627648") == 0 || strcmp(sixFirstDigit, "207177") == 0) {
-			return "بانک توسعه صادرات";
+			return (const uint8_t *)("بانک توسعه صادرات");
 		} else if (strcmp(sixFirstDigit, "627760") == 0) {
-			return "پست بانک";
+			return (const uint8_t *)("پست بانک");
 		} else if (strcmp(sixFirstDigit, "627961") == 0) {
-			return "بانک صنعت و معدن";
+			return (const uint8_t *)("بانک صنعت و معدن");
 		} else if (strcmp(sixFirstDigit, "628023") == 0) {
-			return "بانک مسکن";
+			return (const uint8_t *)("بانک مسکن");
 		} else if (strcmp(sixFirstDigit, "639346") == 0) {
-			return "بانک سینا";
+			return (const uint8_t *)("بانک سینا");
 		} else if (strcmp(sixFirstDigit, "639347") == 0 || strcmp(sixFirstDigit, "502229") == 0) {
-			return "بانک پاسارگارد";
+			return (const uint8_t *)("بانک پاسارگارد");
 		} else if (strcmp(sixFirstDigit, "639607") == 0) {
-			return "بانک سرمایه";
+			return (const uint8_t *)("بانک سرمایه");
 		} else if (strcmp(sixFirstDigit, "628157") == 0) {
-			return "اعتباری توسعه";
+			return (const uint8_t *)("اعتباری توسعه");
 		} else if (strcmp(sixFirstDigit, "606373") == 0) {
-			return "مهر ایران";
+			return (const uint8_t *)("مهر ایران");
 		} else if (strcmp(sixFirstDigit, "505416") == 0) {
-			return "بانک گردشگری";
+			return (const uint8_t *)("بانک گردشگری");
 		} else if (strcmp(sixFirstDigit, "505785") == 0) {
-			return "بانک ایران زمین";
+			return (const uint8_t *)("بانک ایران زمین");
 		} else if (strcmp(sixFirstDigit, "639599") == 0 || strcmp(sixFirstDigit, "639591") == 0) {
-			return "بانک قوامین";
+			return (const uint8_t *)("بانک قوامین");
 		} else if (strcmp(sixFirstDigit, "636795") == 0) {
-			return "بانک مرکزی";
+			return (const uint8_t *)("بانک مرکزی");
 		} else if (strcmp(sixFirstDigit, "639370") == 0) {
-			return "بانک سپه (مهر سابق)";
+			return (const uint8_t *)("بانک سپه (مهر سابق)");
 		} else if (strcmp(sixFirstDigit, "505801") == 0) {
-			return "اعتباری کوثر";
+			return (const uint8_t *)("اعتباری کوثر");
 		} else if (strcmp(sixFirstDigit, "606256") == 0) {
-			return "اعتباری ملل";
+			return (const uint8_t *)("اعتباری ملل");
 		} else if (strcmp(sixFirstDigit, "636949") == 0) {
-			return "بانک سپه (حکمت سابق)";
+			return (const uint8_t *)("بانک سپه (حکمت سابق)");
 		} else if (strcmp(sixFirstDigit, "504172") == 0) {
-			return "بانک رسالت";
+			return (const uint8_t *)("بانک رسالت");
 		} else if (strcmp(sixFirstDigit, "505809") == 0 || strcmp(sixFirstDigit, "585947") == 0) {
-			return "بانک خاورمیانه";
+			return (const uint8_t *)("بانک خاورمیانه");
 		} else if (strcmp(sixFirstDigit, "507677") == 0) {
-			return "موسسه اعتباری نور";
+			return (const uint8_t *)("موسسه اعتباری نور");
 		} else if (strcmp(sixFirstDigit, "300033") == 0) {
-			return "ایساکو";
+			return (const uint8_t *)("ایساکو");
 		}
-		return "سایر";
+		return (const uint8_t *)("سایر");
 	} else {
-		return "سایر";
+		return (const uint8_t *)("سایر");
 	}
-	return "";
+	return (const uint8_t *)("");
 }
 
 #define BANK_NAME_MAXIMUM_LENGTH 50
@@ -2467,7 +2469,7 @@ const uint8_t* country_banks_getBankName(const Transaction *const __this__, size
 	// transaction_customer_getCardNumber(__this__, cardOrPan, ARRAY_LENGTH(cardOrPan));
 	//===========================================================================================
 	char sixFirstDigit[6 + 1] = { 0 };
-	strncpy(sixFirstDigit, cardOrPan, 6);
+	strncpy(sixFirstDigit, (const char *)(cardOrPan), 6);
 	//===========================================================================================
 	uint8_t *output = NULL;
 	if (strcmp(sixFirstDigit, "16606") == 0 || strcmp(sixFirstDigit, "636795") == 0) {
@@ -2667,7 +2669,7 @@ BankIdentificationNumbers* bankIdentificationNumbers_reset(BankIdentificationNum
 void bankIdentificationNumbers_setName(BankIdentificationNumbers *__this__, uint8_t *name) {
 	if (__this__ && string_has_content(name)) {
 		memset(__this__->name, 0, sizeof(__this__->name));
-		strncpy(__this__->name, name, STRING_GET_TOTAL_CAPACITY_CAN_BE_WRITTEN(__this__->name, name));
+		strncpy((char *)(__this__->name), (const char *)(name), STRING_GET_TOTAL_CAPACITY_CAN_BE_WRITTEN(__this__->name, name));
 	}
 }
 uint8_t* bankIdentificationNumbers_getName(BankIdentificationNumbers *__this__) {
@@ -2941,7 +2943,7 @@ TheLastTransaction* theLastTransaction_reset(TheLastTransaction *__this__) {
 void theLastTransaction_setDateTime(TheLastTransaction *__this__, uint8_t *dateTime) {
 	if (__this__ && string_has_content(dateTime)) {
 		memset(__this__->dataTime, 0, sizeof(__this__->dataTime));
-		strncpy(__this__->dataTime, dateTime, STRING_GET_TOTAL_CAPACITY_CAN_BE_WRITTEN(__this__->dataTime, dateTime));
+		strncpy((char *)(__this__->dataTime), (const char *)(dateTime), STRING_GET_TOTAL_CAPACITY_CAN_BE_WRITTEN(__this__->dataTime, dateTime));
 	}
 }
 uint8_t* theLastTransaction_getDateTime(TheLastTransaction *__this__) {
@@ -2951,7 +2953,7 @@ uint8_t* theLastTransaction_getDateTime(TheLastTransaction *__this__) {
 void theLastTransaction_setTitle(TheLastTransaction *__this__, uint8_t *title) {
 	if (__this__ && string_has_content(title)) {
 		memset(__this__->title, 0, sizeof(__this__->title));
-		strncpy(__this__->title, title, STRING_GET_TOTAL_CAPACITY_CAN_BE_WRITTEN(__this__->title, title));
+		strncpy((char *)(__this__->title), (const char *)(title), STRING_GET_TOTAL_CAPACITY_CAN_BE_WRITTEN(__this__->title, title));
 	}
 }
 uint8_t* theLastTransaction_getTitle(TheLastTransaction *__this__) {
@@ -2961,7 +2963,7 @@ uint8_t* theLastTransaction_getTitle(TheLastTransaction *__this__) {
 void theLastTransaction_setOperationType1(TheLastTransaction *__this__, uint8_t *operationType1) {
 	if (__this__ && string_has_content(operationType1)) {
 		memset(__this__->operationType1, 0, sizeof(__this__->operationType1));
-		strncpy(__this__->operationType1, operationType1, STRING_GET_TOTAL_CAPACITY_CAN_BE_WRITTEN(__this__->operationType1, operationType1));
+		strncpy((char *)(__this__->operationType1), (const char *)(operationType1), STRING_GET_TOTAL_CAPACITY_CAN_BE_WRITTEN(__this__->operationType1, operationType1));
 	}
 }
 uint8_t* theLastTransaction_getOperationType1(TheLastTransaction *__this__) {
@@ -2971,7 +2973,7 @@ uint8_t* theLastTransaction_getOperationType1(TheLastTransaction *__this__) {
 void theLastTransaction_setOperationType1Amount(TheLastTransaction *__this__, uint8_t *operationType1Amount) {
 	if (__this__ && string_has_content(operationType1Amount)) {
 		memset(__this__->operationType1Amount, 0, sizeof(__this__->operationType1Amount));
-		strncpy(__this__->operationType1Amount, operationType1Amount, STRING_GET_TOTAL_CAPACITY_CAN_BE_WRITTEN(__this__->operationType1Amount, operationType1Amount));
+		strncpy((char *)(__this__->operationType1Amount), (const char *)(operationType1Amount), STRING_GET_TOTAL_CAPACITY_CAN_BE_WRITTEN(__this__->operationType1Amount, operationType1Amount));
 	}
 }
 uint8_t* theLastTransaction_getOperationType1Amount(TheLastTransaction *__this__) {
@@ -2981,7 +2983,7 @@ uint8_t* theLastTransaction_getOperationType1Amount(TheLastTransaction *__this__
 void theLastTransaction_setOperationType2(TheLastTransaction *__this__, uint8_t *operationType2) {
 	if (__this__ && string_has_content(operationType2)) {
 		memset(__this__->operationType2, 0, sizeof(__this__->operationType2));
-		strncpy(__this__->operationType2, operationType2, STRING_GET_TOTAL_CAPACITY_CAN_BE_WRITTEN(__this__->operationType2, operationType2));
+		strncpy((char *)(__this__->operationType2), (const char *)(operationType2), STRING_GET_TOTAL_CAPACITY_CAN_BE_WRITTEN(__this__->operationType2, operationType2));
 	}
 }
 uint8_t* theLastTransaction_getOperationType2(TheLastTransaction *__this__) {
@@ -2990,7 +2992,7 @@ uint8_t* theLastTransaction_getOperationType2(TheLastTransaction *__this__) {
 void theLastTransaction_setOperationType2Amount(TheLastTransaction *__this__, uint8_t *operationType2Amount) {
 	if (__this__ && string_has_content(operationType2Amount)) {
 		memset(__this__->operationType2Amount, 0, sizeof(__this__->operationType2Amount));
-		strncpy(__this__->operationType2Amount, operationType2Amount, STRING_GET_TOTAL_CAPACITY_CAN_BE_WRITTEN(__this__->operationType2Amount, operationType2Amount));
+		strncpy((char *)(__this__->operationType2Amount), (const char *)(operationType2Amount), STRING_GET_TOTAL_CAPACITY_CAN_BE_WRITTEN(__this__->operationType2Amount, operationType2Amount));
 	}
 }
 uint8_t* theLastTransaction_getOperationType2Amount(TheLastTransaction *__this__) {
@@ -2999,7 +3001,7 @@ uint8_t* theLastTransaction_getOperationType2Amount(TheLastTransaction *__this__
 void theLastTransaction_setRFU(TheLastTransaction *__this__, uint8_t *rfu) {
 	if (__this__ && string_has_content(rfu)) {
 		memset(__this__->rfu, 0, sizeof(__this__->rfu));
-		strncpy(__this__->rfu, rfu, STRING_GET_TOTAL_CAPACITY_CAN_BE_WRITTEN(__this__->rfu, rfu));
+		strncpy((char *)(__this__->rfu), (const char *)(rfu), STRING_GET_TOTAL_CAPACITY_CAN_BE_WRITTEN(__this__->rfu, rfu));
 	}
 }
 uint8_t* theLastTransaction_getRFU(TheLastTransaction *__this__) {
@@ -3020,28 +3022,28 @@ size_t theLastTransaction_parseHexString(TheLastTransaction outputTheLastTransac
 			i++) {
 		if (outputTheLastTransactionArrayTotalCapacity > 0) {
 			//============================================================================================================================================================================
-			strncpy((outputTheLastTransactionArray + i)->dataTime, asciiString + asciiStringTraverser, sizeof((outputTheLastTransactionArray + i)->dataTime) - 1);
+			strncpy((char *)((outputTheLastTransactionArray + i)->dataTime), (const char *)(asciiString + asciiStringTraverser), sizeof((outputTheLastTransactionArray + i)->dataTime) - 1);
 			asciiStringTraverser += sizeof((outputTheLastTransactionArray + i)->dataTime) - 1;
 			//============================================================================================================================================================================
 			uint8_t stringLength[2 + 1] = { 0 };
-			strncpy(stringLength, asciiString + asciiStringTraverser, sizeof(stringLength) - 1);
+			strncpy((char *)(stringLength), (const char *)(asciiString + asciiStringTraverser), sizeof(stringLength) - 1);
 			asciiStringTraverser += sizeof(stringLength) - 1;
-			strncpy((outputTheLastTransactionArray + i)->title, asciiString + asciiStringTraverser, atoi(stringLength));
-			asciiStringTraverser += atoi(stringLength);
+			strncpy((char *)((outputTheLastTransactionArray + i)->title), (const char *)(asciiString + asciiStringTraverser), atoi((const char *)(stringLength)));
+			asciiStringTraverser += atoi((const char *)(stringLength));
 			//============================================================================================================================================================================
-			strncpy((outputTheLastTransactionArray + i)->operationType1, asciiString + asciiStringTraverser, sizeof((outputTheLastTransactionArray + i)->operationType1) - 1);
+			strncpy((char *)((outputTheLastTransactionArray + i)->operationType1), (const char *)(asciiString + asciiStringTraverser), sizeof((outputTheLastTransactionArray + i)->operationType1) - 1);
 			asciiStringTraverser += sizeof((outputTheLastTransactionArray + i)->operationType1) - 1;
 			//============================================================================================================================================================================
-			strncpy((outputTheLastTransactionArray + i)->operationType1Amount, asciiString + asciiStringTraverser, sizeof((outputTheLastTransactionArray + i)->operationType1Amount) - 1);
+			strncpy((char *)((outputTheLastTransactionArray + i)->operationType1Amount), (const char *)(asciiString + asciiStringTraverser), sizeof((outputTheLastTransactionArray + i)->operationType1Amount) - 1);
 			asciiStringTraverser += sizeof((outputTheLastTransactionArray + i)->operationType1Amount) - 1;
 			//============================================================================================================================================================================
-			strncpy((outputTheLastTransactionArray + i)->operationType2, asciiString + asciiStringTraverser, sizeof((outputTheLastTransactionArray + i)->operationType2) - 1);
+			strncpy((char *)((outputTheLastTransactionArray + i)->operationType2), (const char *)(asciiString + asciiStringTraverser), sizeof((outputTheLastTransactionArray + i)->operationType2) - 1);
 			asciiStringTraverser += sizeof((outputTheLastTransactionArray + i)->operationType2) - 1;
 			//============================================================================================================================================================================
-			strncpy((outputTheLastTransactionArray + i)->operationType2Amount, asciiString + asciiStringTraverser, sizeof((outputTheLastTransactionArray + i)->operationType2Amount) - 1);
+			strncpy((char *)((outputTheLastTransactionArray + i)->operationType2Amount), (const char *)(asciiString + asciiStringTraverser), sizeof((outputTheLastTransactionArray + i)->operationType2Amount) - 1);
 			asciiStringTraverser += sizeof((outputTheLastTransactionArray + i)->operationType2Amount) - 1;
 			//============================================================================================================================================================================
-			strncpy((outputTheLastTransactionArray + i)->rfu, asciiString + asciiStringTraverser, sizeof((outputTheLastTransactionArray + i)->rfu) - 1);
+			strncpy((char *)((outputTheLastTransactionArray + i)->rfu), (const char *)(asciiString + asciiStringTraverser), sizeof((outputTheLastTransactionArray + i)->rfu) - 1);
 			asciiStringTraverser += sizeof((outputTheLastTransactionArray + i)->rfu) - 1;
 			//============================================================================================================================================================================
 			outputTheLastTransactionArrayTotalCapacity--;
@@ -3055,13 +3057,13 @@ size_t theLastTransaction_parseHexString(TheLastTransaction outputTheLastTransac
 }
 
 uint8_t* theLastTransaction_toString(TheLastTransaction *__this__, uint8_t *outputString, size_t outputStringTotalCapacity, bool simpleFormatStatus) {
-	uint8_t *completeFormatString = "TheLastTransaction[dateTime: %s], [title: %s], [operationType1: %s], [operationType1Amount: %s], [operationType2: %s], [operationType2Amount: %s], [rfu: %s]";
-	uint8_t *simpleFormatString = "%s%s%s%s%s%s%s";
+	uint8_t *completeFormatString = (uint8_t *)("TheLastTransaction[dateTime: %s], [title: %s], [operationType1: %s], [operationType1Amount: %s], [operationType2: %s], [operationType2Amount: %s], [rfu: %s]");
+	uint8_t *simpleFormatString = (uint8_t *)("%s%s%s%s%s%s%s");
 	if (!__this__ || !outputString || ((int64_t) outputStringTotalCapacity <= 0)) {
 		return OPERATOR_TERNARY_CONDITIONAL(outputString, outputString, NULL);
 	}
 	uint8_t *formatString = OPERATOR_TERNARY_CONDITIONAL(simpleFormatStatus, simpleFormatString, completeFormatString);
-	sprintf(outputString, formatString, __this__->dataTime, __this__->title, __this__->operationType1, __this__->operationType1Amount, __this__->operationType2, __this__->operationType2Amount, __this__->rfu);
+	sprintf((char *)(outputString), (const char *)(formatString), __this__->dataTime, __this__->title, __this__->operationType1, __this__->operationType1Amount, __this__->operationType2, __this__->operationType2Amount, __this__->rfu);
 	return outputString;
 }
 
@@ -3276,7 +3278,7 @@ void print_storage_info(const int *next, const int *prev, int ints) {
 
 bool string_isFormatInHexadecimal(uint8_t *thisString) {
 	if (string_is_empty(thisString)) {
-		fprintf(stdout, "%s(), %ld\n", __func__, __LINE__);
+		fprintf(stdout, "%s(), %d\n", __func__, __LINE__);
 		return false;
 	}
 	//-----------------------------------------------------------------------
@@ -3285,15 +3287,15 @@ bool string_isFormatInHexadecimal(uint8_t *thisString) {
 	//-----------------------------------------------------------------------
 	// Handling whitespaces--------------------------------------------------
 	while (startIndexOfContent < string_length(thisString) && thisString[startIndexOfContent] == ' ') {
-		fprintf(stdout, "%s(), %ld\n", __func__, __LINE__);
+		fprintf(stdout, "%s(), %d\n", __func__, __LINE__);
 		startIndexOfContent++;
 	}
 	while (endIndexOfContent >= 0 && thisString[endIndexOfContent] == ' ') {
-		fprintf(stdout, "%s(), %ld\n", __func__, __LINE__);
+		fprintf(stdout, "%s(), %d\n", __func__, __LINE__);
 		endIndexOfContent--;
 	}
 	if (startIndexOfContent > endIndexOfContent) {
-		fprintf(stdout, "%s(), %ld\n", __func__, __LINE__);
+		fprintf(stdout, "%s(), %d\n", __func__, __LINE__);
 		return false;
 	}
 	//-----------------------------------------------------------------------
@@ -3303,7 +3305,7 @@ bool string_isFormatInHexadecimal(uint8_t *thisString) {
 		startIndexOfContent += 2;
 		// Ensure there is at least one hexadecimal digit after the prefix
 		if (string_is_empty(thisString + startIndexOfContent)) {
-			fprintf(stdout, "%s(), %ld\n", __func__, __LINE__);
+			fprintf(stdout, "%s(), %d\n", __func__, __LINE__);
 			fprintf(stdout, "%C\n", thisString[startIndexOfContent]);
 			return false;
 		}
@@ -3311,7 +3313,7 @@ bool string_isFormatInHexadecimal(uint8_t *thisString) {
 	//------------------------------------------------------------------------
 	// if string is of length 1 and the only character is not a digit--------
 	if ((startIndexOfContent == endIndexOfContent) && !char_is_hex(thisString[startIndexOfContent])) {
-		fprintf(stdout, "%s(), %ld\n", __func__, __LINE__);
+		fprintf(stdout, "%s(), %d\n", __func__, __LINE__);
 		fprintf(stdout, "%C\n", thisString[startIndexOfContent]);
 		uint8_t outputString[5000] = { 0 };
 		string_copy_range(outputString, ARRAY_LENGTH(outputString), thisString, startIndexOfContent, endIndexOfContent - startIndexOfContent);
@@ -3322,7 +3324,7 @@ bool string_isFormatInHexadecimal(uint8_t *thisString) {
 	// if string is of length 1 and the only character is not a digit--------
 	// If the 1st char is not '+', '-', '.' or digit
 	if ((thisString[startIndexOfContent] != '.') && (thisString[startIndexOfContent] != '+') && (thisString[startIndexOfContent] != '-') && (!char_is_hex(thisString[startIndexOfContent]))) {
-		fprintf(stdout, "%s(), %ld\n", __func__, __LINE__);
+		fprintf(stdout, "%s(), %d\n", __func__, __LINE__);
 		fprintf(stdout, "%C\n", thisString[startIndexOfContent]);
 		return false;
 	}
@@ -3332,12 +3334,12 @@ bool string_isFormatInHexadecimal(uint8_t *thisString) {
 	//=================================================================================
 	// To check if a '.' or 'e' is found in given string. We use this flag to make sure that either of them appear only once.
 	bool flagDotOrE = false;
-	for (startIndexOfContent; startIndexOfContent <= endIndexOfContent;
+	for (; startIndexOfContent <= endIndexOfContent;
 			startIndexOfContent++) {
 		//=================================================================================
 		// If any of the char does not belong to {digit, +, -, ., e}
 		if ((thisString[startIndexOfContent] != 'e') && (thisString[startIndexOfContent] != '.') && (thisString[startIndexOfContent] != '+') && (thisString[startIndexOfContent] != '-') && (!char_is_hex(thisString[startIndexOfContent]))) {
-			fprintf(stdout, "%s(), %ld\n", __func__, __LINE__);
+			fprintf(stdout, "%s(), %d\n", __func__, __LINE__);
 			fprintf(stdout, "%C\n", thisString[startIndexOfContent]);
 			uint8_t outputString[5000] = { 0 };
 			string_copy_range(outputString, ARRAY_LENGTH(outputString), thisString, i, startIndexOfContent - i);
@@ -3348,7 +3350,7 @@ bool string_isFormatInHexadecimal(uint8_t *thisString) {
 		if (thisString[startIndexOfContent] == '.') {
 			// checks if the char 'e' has already occurred before '.' If yes, return 0.
 			if (flagDotOrE == true) {
-				fprintf(stdout, "%s(), %ld\n", __func__, __LINE__);
+				fprintf(stdout, "%s(), %d\n", __func__, __LINE__);
 				fprintf(stdout, "%C\n", thisString[startIndexOfContent]);
 				uint8_t outputString[5000] = { 0 };
 				string_copy_range(outputString, ARRAY_LENGTH(outputString), thisString, i, j - i);
@@ -3360,7 +3362,7 @@ bool string_isFormatInHexadecimal(uint8_t *thisString) {
 
 			// If '.' is the last character.
 			if (startIndexOfContent + 1 > string_length(thisString)) {
-				fprintf(stdout, "%s(), %ld\n", __func__, __LINE__);
+				fprintf(stdout, "%s(), %d\n", __func__, __LINE__);
 				fprintf(stdout, "%C\n", thisString[startIndexOfContent]);
 				uint8_t outputString[5000] = { 0 };
 				string_copy_range(outputString, ARRAY_LENGTH(outputString), thisString, i, j - i);
@@ -3372,7 +3374,7 @@ bool string_isFormatInHexadecimal(uint8_t *thisString) {
 			//=================================================================================
 			// if '.' is not followed by a digit.
 			if (!char_is_hex(thisString[startIndexOfContent + 1])) {
-				fprintf(stdout, "%s(), %ld\n", __func__, __LINE__);
+				fprintf(stdout, "%s(), %d\n", __func__, __LINE__);
 				fprintf(stdout, "%C\n", thisString[startIndexOfContent]);
 				uint8_t outputString[5000] = { 0 };
 				string_copy_range(outputString, ARRAY_LENGTH(outputString), thisString, i, j - i);
@@ -3388,7 +3390,7 @@ bool string_isFormatInHexadecimal(uint8_t *thisString) {
 			//=================================================================================
 			// if there is no digit before 'e'.
 			if (!char_is_hex(thisString[startIndexOfContent - 1])) {
-				fprintf(stdout, "%s(), %ld\n", __func__, __LINE__);
+				fprintf(stdout, "%s(), %d\n", __func__, __LINE__);
 				fprintf(stdout, "%C\n", thisString[startIndexOfContent]);
 				uint8_t outputString[5000] = { 0 };
 				string_copy_range(outputString, ARRAY_LENGTH(outputString), thisString, i, j - i);
@@ -3401,7 +3403,7 @@ bool string_isFormatInHexadecimal(uint8_t *thisString) {
 
 			// If 'e' is the last Character
 			if (startIndexOfContent + 1 > string_length(thisString)) {
-				fprintf(stdout, "%s(), %ld\n", __func__, __LINE__);
+				fprintf(stdout, "%s(), %d\n", __func__, __LINE__);
 				fprintf(stdout, "%C\n", thisString[startIndexOfContent]);
 				uint8_t outputString[5000] = { 0 };
 				string_copy_range(outputString, ARRAY_LENGTH(outputString), thisString, i, j - i);
@@ -3414,7 +3416,7 @@ bool string_isFormatInHexadecimal(uint8_t *thisString) {
 			// if e is not followed either by '+', '-' or a digit
 
 			if (thisString[startIndexOfContent + 1] != '+' && thisString[startIndexOfContent + 1] != '-' && (!char_is_hex(thisString[startIndexOfContent + 1]))) {
-				fprintf(stdout, "%s(), %ld\n", __func__, __LINE__);
+				fprintf(stdout, "%s(), %d\n", __func__, __LINE__);
 				fprintf(stdout, "%C\n", thisString[startIndexOfContent]);
 				uint8_t outputString[5000] = { 0 };
 				string_copy_range(outputString, ARRAY_LENGTH(outputString), thisString, i, j - i);
@@ -3426,7 +3428,7 @@ bool string_isFormatInHexadecimal(uint8_t *thisString) {
 		}
 		//=================================================================================
 	}
-	// fprintf(stdout, "%s(), %ld\n", __func__, __LINE__);
+	// fprintf(stdout, "%s(), %d\n", __func__, __LINE__);
 	/* If the string skips all above cases, then it is numeric*/
 
 	fprintf(stdout, "start of string content-----------------------------\n");
@@ -3453,51 +3455,51 @@ void string_isFormatInHexadecimal_demo() {
 	fprintf(stdout, "============================================================================\n");
 	string_isFormatInHexadecimal_test(NULL);
 	fprintf(stdout, "============================================================================\n");
-	string_isFormatInHexadecimal_test("");
+	string_isFormatInHexadecimal_test((uint8_t *)(""));
 	fprintf(stdout, "============================================================================\n");
-	string_isFormatInHexadecimal_test("             ");
+	string_isFormatInHexadecimal_test((uint8_t *)("             "));
 	fprintf(stdout, "============================================================================\n");
-	string_isFormatInHexadecimal_test("   0x1A3F      ");
+	string_isFormatInHexadecimal_test((uint8_t *)("   0x1A3F      "));
 	fprintf(stdout, "============================================================================\n");
-	string_isFormatInHexadecimal_test("1A3F");
+	string_isFormatInHexadecimal_test((uint8_t *)("1A3F"));
 	fprintf(stdout, "============================================================================\n");
-	string_isFormatInHexadecimal_test("0x1A3G");
+	string_isFormatInHexadecimal_test((uint8_t *)("0x1A3G"));
 	fprintf(stdout, "============================================================================\n");
-	string_isFormatInHexadecimal_test("0x");
+	string_isFormatInHexadecimal_test((uint8_t *)("0x"));
 	fprintf(stdout, "============================================================================\n");
-	string_isFormatInHexadecimal_test("   0xLK  ");
+	string_isFormatInHexadecimal_test((uint8_t *)("   0xLK  "));
 	fprintf(stdout, "============================================================================\n");
-	string_isFormatInHexadecimal_test("    h      ");
+	string_isFormatInHexadecimal_test((uint8_t *)("    h      "));
 	fprintf(stdout, "============================================================================\n");
-	string_isFormatInHexadecimal_test("    00011123456710101AK      ");
+	string_isFormatInHexadecimal_test((uint8_t *)("    00011123456710101AK      "));
 	fprintf(stdout, "============================================================================\n");
-	string_isFormatInHexadecimal_test("    0x.      ");
+	string_isFormatInHexadecimal_test((uint8_t *)("    0x.      "));
 	fprintf(stdout, "============================================================================\n");
-	string_isFormatInHexadecimal_test("    .145      ");
+	string_isFormatInHexadecimal_test((uint8_t *)("    .145      "));
 	fprintf(stdout, "============================================================================\n");
-	string_isFormatInHexadecimal_test("                         asjkfgberglkbvkjb      ");
+	string_isFormatInHexadecimal_test((uint8_t *)("                         asjkfgberglkbvkjb      "));
 	fprintf(stdout, "============================================================================\n");
-	string_isFormatInHexadecimal_test("      @#$%^&*(){}![]-_+=            ");
+	string_isFormatInHexadecimal_test((uint8_t *)("      @#$%^&*(){}![]-_+=            "));
 	fprintf(stdout, "============================================================================\n");
-	string_isFormatInHexadecimal_test("      0123456789ABCDEFabcedf                          ");
+	string_isFormatInHexadecimal_test((uint8_t *)("      0123456789ABCDEFabcedf                          "));
 	fprintf(stdout, "============================================================================\n");
-	string_isFormatInHexadecimal_test("      +1.23                          ");
+	string_isFormatInHexadecimal_test((uint8_t *)("      +1.23                          "));
 	fprintf(stdout, "============================================================================\n");
-	string_isFormatInHexadecimal_test("      -1.23                          ");
+	string_isFormatInHexadecimal_test((uint8_t *)("      -1.23                          "));
 	fprintf(stdout, "============================================================================\n");
-	string_isFormatInHexadecimal_test("                 +1.23e5  ");
+	string_isFormatInHexadecimal_test((uint8_t *)("                 +1.23e5  "));
 	fprintf(stdout, "============================================================================\n");
-	string_isFormatInHexadecimal_test("                 -1.23e5  ");
+	string_isFormatInHexadecimal_test((uint8_t *)("                 -1.23e5  "));
 	fprintf(stdout, "============================================================================\n");
-	string_isFormatInHexadecimal_test("                 +A.BC  ");
+	string_isFormatInHexadecimal_test((uint8_t *)("                 +A.BC  "));
 	fprintf(stdout, "============================================================================\n");
-	string_isFormatInHexadecimal_test("                 -A.BC  ");
+	string_isFormatInHexadecimal_test((uint8_t *)("                 -A.BC  "));
 	fprintf(stdout, "============================================================================\n");
-	string_isFormatInHexadecimal_test("                 +A.BCeDF  ");
+	string_isFormatInHexadecimal_test((uint8_t *)("                 +A.BCeDF  "));
 	fprintf(stdout, "============================================================================\n");
-	string_isFormatInHexadecimal_test("                 -A.BCeDF  ");
+	string_isFormatInHexadecimal_test((uint8_t *)("                 -A.BCeDF  "));
 	fprintf(stdout, "============================================================================\n");
-	string_isFormatInHexadecimal_test("-A.BCeDF");
+	string_isFormatInHexadecimal_test((uint8_t *)("-A.BCeDF"));
 	fprintf(stdout, "============================================================================\n");
 }
 
@@ -3516,7 +3518,7 @@ int string_extractHexString(char *outputString, int outputStringLength, const ch
 		}
 	}
 	// strncpy(outputString, inputString, (int)(pointerToCharacter - inputString));
-	string_copy_range(outputString, outputStringLength, inputString, 0, (int) (pointerToCharacter - inputString));
+	string_copy_range((uint8_t *)(outputString), outputStringLength, (const uint8_t *)(inputString), 0, (int) (pointerToCharacter - inputString));
 	return 0;
 }
 void string_extractHexString_demo() {
@@ -3540,10 +3542,10 @@ void string_extractHexString_demo() {
 
 bool string_isDecimalString(char *thisString) {
 	int i = 0;
-	int j = string_length(thisString) - 1;
+	int j = string_length((const uint8_t *)(thisString)) - 1;
 
 	// Handling whitespaces
-	while (i < string_length(thisString) && thisString[i] == ' ')
+	while (i < string_length((const uint8_t *)(thisString)) && thisString[i] == ' ')
 		i++;
 	while (j >= 0 && thisString[j] == ' ')
 		j--;
@@ -3566,7 +3568,7 @@ bool string_isDecimalString(char *thisString) {
 	// either of them appear only once.
 	unsigned char flagDotOrE = false;
 
-	for (i; i <= j; i++) {
+	for (; i <= j; i++) {
 		// If any of the char does not belong to
 		// {digit, +, -, ., e}
 		if (thisString[i] != 'e' && thisString[i] != '.' && thisString[i] != '+' && thisString[i] != '-' && (!(thisString[i] >= '0' && thisString[i] <= '9'))) {
@@ -3580,7 +3582,7 @@ bool string_isDecimalString(char *thisString) {
 				return false;
 
 			// If '.' is the last character.
-			if (i + 1 > string_length(thisString))
+			if (i + 1 > string_length((const uint8_t *)(thisString)))
 				return false;
 
 			// if '.' is not followed by a digit.
@@ -3597,7 +3599,7 @@ bool string_isDecimalString(char *thisString) {
 				return false;
 
 			// If 'e' is the last Character
-			if (i + 1 > string_length(thisString))
+			if (i + 1 > string_length((const uint8_t *)(thisString)))
 				return false;
 
 			// if e is not followed either by
@@ -3761,15 +3763,15 @@ void demo_string_convertHexStringToBinaryString() {
 size_t boolArray_convertBoolArrayToUint8Array(uint8_t outputArray[], const size_t outputArrayTotalCapacity, bool inputArray[], const size_t inputArrayLength) {
 	size_t outputArrayRealLength = 0;
 //	if (ARRAY_IS_NOT_VALID(outputArray, outputArrayTotalCapacity)) {
-//		fprintf(stdout, "%ld, outputArray is not Valid\n", __LINE__);
+//		fprintf(stdout, "%d, outputArray is not Valid\n", __LINE__);
 //		return outputArrayRealLength;
 //	}
 //	if (ARRAY_IS_NOT_VALID(inputArray, inputArrayLength)) {
-//		fprintf(stdout, "%ld, inputArray is not Valid\n", __LINE__);
+//		fprintf(stdout, "%d, inputArray is not Valid\n", __LINE__);
 //		return outputArrayRealLength;
 //	}
 	if (outputArrayTotalCapacity < inputArrayLength / 8) {
-		fprintf(stdout, "%ld, ((%d) < (%d / 8))\n", __LINE__, outputArrayTotalCapacity, inputArrayLength);
+		fprintf(stdout, "%d, ((%zu) < (%zu / 8))\n", __LINE__, outputArrayTotalCapacity, inputArrayLength);
 		return outputArrayRealLength;
 	}
 	size_t inputArrayIndex = 0;
@@ -3789,25 +3791,25 @@ size_t boolArray_convertBoolArrayToUint8Array(uint8_t outputArray[], const size_
 		// outputArrayRealLength++;
 		// outputArrayTotalCapacity--;
 
-		fprintf(stdout, "--------------------------------------------------------------inputArrayIndex %d: %s--------------------------------------------------------------\n", inputArrayIndex, bool_to_string(inputArray[inputArrayIndex]));
+		fprintf(stdout, "--------------------------------------------------------------inputArrayIndex %zu: %s--------------------------------------------------------------\n", inputArrayIndex, bool_to_string(inputArray[inputArrayIndex]));
 		if ((0 < inputArrayIndex) && ((inputArrayIndex % 8) == 0)) {
 			outputArrayIndex++;
 			outputArrayTotalCapacityTemporary--;
 		}
 		if (outputArrayTotalCapacityTemporary <= 0) {
-			fprintf(stdout, "%d, outputArrayIndex: %d, outputArrayTotalCapacityTemporary: %d\n", __LINE__, outputArrayIndex, outputArrayTotalCapacityTemporary);
+			fprintf(stdout, "%d, outputArrayIndex: %zu, outputArrayTotalCapacityTemporary: %zu\n", __LINE__, outputArrayIndex, outputArrayTotalCapacityTemporary);
 			break;
 		}
-		fprintf(stdout, "%d, outputArrayIndex: %d, outputArrayTotalCapacityTemporary: %d\n", __LINE__, outputArrayIndex, outputArrayTotalCapacityTemporary);
+		fprintf(stdout, "%d, outputArrayIndex: %zu, outputArrayTotalCapacityTemporary: %zu\n", __LINE__, outputArrayIndex, outputArrayTotalCapacityTemporary);
 		if (bitwise_uint8Array_setBit(outputArray, outputArrayTotalCapacity, inputArrayIndex, inputArray[inputArrayIndex]) != inputArrayIndex) {
 			break;
 		}
 
-		fprintf(stdout, "--------------------------------------------------------------inputArrayIndex %d: %s--------------------------------------------------------------\n", inputArrayIndex, bool_to_string(inputArray[inputArrayIndex]));
+		fprintf(stdout, "--------------------------------------------------------------inputArrayIndex %zu: %s--------------------------------------------------------------\n", inputArrayIndex, bool_to_string(inputArray[inputArrayIndex]));
 	}
 	// outputArrayRealLength = (((inputArrayIndex-1) / 8) == 0) ? ++outputArrayRealLength:outputArrayRealLength;
 	outputArrayRealLength = outputArrayIndex + 1; //((inputArrayIndex % 8) == 0) ? (inputArrayIndex / 8) : ((inputArrayIndex / 8) + 1);
-	fprintf(stdout, "after for loop, inputArrayIndex: %d, outputArrayIndex: %d, outputArrayRealLength: %d\n", inputArrayIndex, outputArrayIndex, outputArrayRealLength);
+	fprintf(stdout, "after for loop, inputArrayIndex: %zu, outputArrayIndex: %zu, outputArrayRealLength: %zu\n", inputArrayIndex, outputArrayIndex, outputArrayRealLength);
 	return outputArrayRealLength;
 }
 int uint8Array_convertByteArrayToBoolArray(unsigned char outputBitArray[], int outputBitArrayLength, unsigned char inputByteArray[], int inputByteArrayLength) {
@@ -3848,13 +3850,13 @@ void array_convertByteArrayToBitArrayAndViceVersa_demo() {
 	fprintf(stdout, "byteArray: ");
 	////unsignedCharArray_writeAsHexadecimal(stdout, byteArray, byteArrayLength);
 	fprintf(stdout, "------------------convert byte array to bit array-------------------\n");
-	result = unsignedCharArray_convertByteArrayToBitArray(bitArray, bitArrayLength, byteArray, byteArrayLength);
+	result = unsignedCharArray_convertByteArrayToBitArray((unsigned char *)(bitArray), bitArrayLength, (unsigned char *)(byteArray), byteArrayLength);
 	fprintf(stdout, "bitArray: ");
 	// ////unsignedCharArray_writeAsHexadecimal(stdout, bitArray, bitArrayLength);
 	//unsignedCharArray_writeAsDecimal(stdout, bitArray, bitArrayLength);
 	fprintf(stdout, "------------------convert bit array to byte  array-------------------\n");
 	memset(byteArray, 0, sizeof(byteArray));
-	result = unsignedCharArray_convertBitArrayToByteArray(byteArray, byteArrayLength, bitArray, bitArrayLength);
+	result = unsignedCharArray_convertBitArrayToByteArray((unsigned char *)(byteArray), byteArrayLength, (unsigned char *)(bitArray), bitArrayLength);
 	fprintf(stdout, "byteArray: ");
 	////unsignedCharArray_writeAsHexadecimal(stdout, byteArray, byteArrayLength);
 }
@@ -3988,20 +3990,20 @@ size_t uint8Array_deleteIndex(uint8_t __thisArray__[], size_t __thisArrayLength_
 
 
 size_t menuTitles_get(uint8_t *__thisArray__[], size_t __thisArrayLength__) {
-	fprintf(stdout, "__thisArrayLength__: %d\n", __thisArrayLength__);
+	fprintf(stdout, "__thisArrayLength__: %zu\n", __thisArrayLength__);
 	uint8_t g = 1;
 	size_t __thisArrayRealLength__ = 0;
 	//===========================================================================================================================
 	if (g == 1) {
-		const uint8_t *menuTitles1[] = { "hello", "How are you", "Are you good?", };
+		const uint8_t *menuTitles1[] = { (const uint8_t *)("hello"), (const uint8_t *)("How are you"), (const uint8_t *)("Are you good?"), };
 		__thisArrayRealLength__ = (uint8_t) ARRAY_LENGTH(menuTitles1);
 		memmove(__thisArray__, menuTitles1, sizeof(menuTitles1));
 	} else if (g == 2) {
-		const uint8_t *menuTitles2[] = { "Purchase", "Balance", "Bill", "Topup", };
+		const uint8_t *menuTitles2[] = { (const uint8_t *)("Purchase"), (const uint8_t *)("Balance"), (const uint8_t *)("Bill"), (const uint8_t *)("Topup"), };
 		__thisArrayRealLength__ = (uint8_t) ARRAY_LENGTH(menuTitles2);
 		memmove(__thisArray__, menuTitles2, sizeof(menuTitles2));
 	} else {
-		const uint8_t *menuTitles2[] = { "More", };
+		const uint8_t *menuTitles2[] = { (const uint8_t *)("More"), };
 		__thisArrayRealLength__ = (uint8_t) ARRAY_LENGTH(menuTitles2);
 		memmove(__thisArray__, menuTitles2, sizeof(menuTitles2));
 	}
@@ -4330,11 +4332,11 @@ bool debug_fileIsOn(uint8_t* files, uint8_t* thisFile) {
 //		return false;
 //	}
 	if (string_is_empty(files) ) {
-		fprintf(stdout, "%ld\n", __LINE__);
+		fprintf(stdout, "%d\n", __LINE__);
 		return false;
 	}
 	if (string_is_empty(thisFile)) {
-		fprintf(stdout, "%ld\n", __LINE__);
+		fprintf(stdout, "%d\n", __LINE__);
 		return false;
 	}
 	uint8_t fileNameWithoutExtension[DEBUG_MAXIMUM_BUFFER_LENGTH + 1] = { 0 };
@@ -4365,7 +4367,7 @@ typedef struct {
     } object;
 } Debug123;
 
-#define DEBUG_INITIALIZE(filesVal, senderVal, fileStatus, functionStatus, lineStatus, dateStatus, timeStatus, objectPtr, objectSizeVal) \
+#define DEBUG_INITIALIZE_123(filesVal, senderVal, fileStatus, functionStatus, lineStatus, dateStatus, timeStatus, objectPtr, objectSizeVal) \
     { .files = (uint8_t*)(filesVal), \
       .sender = senderVal, \
       .locationStatus = { .file = fileStatus, .function = functionStatus, .line = lineStatus }, \
@@ -4459,13 +4461,13 @@ uint8_t* const string_addDecimalNumericStrings(uint8_t *const outputDecimalNumer
 	if (string_is_empty(inputDecimalNumericStringAmount1) && string_is_empty(inputDecimalNumericStringAmount2)) {
 		return outputDecimalNumericString;
 	} else if (string_has_content(inputDecimalNumericStringAmount1) && string_is_empty(inputDecimalNumericStringAmount2)) {
-		if (string_is_decimal(inputDecimalNumericStringAmount1)) {
+		if (string_is_decimal((const int8_t *)(inputDecimalNumericStringAmount1))) {
 			return (uint8_t* const) string_copy(outputDecimalNumericString, outputDecimalNumericStringTotalLength, inputDecimalNumericStringAmount1);
 		} else {
 			return outputDecimalNumericString;
 		}
 	} else if (string_is_empty(inputDecimalNumericStringAmount1) && string_has_content(inputDecimalNumericStringAmount2)) {
-		if (string_is_decimal(inputDecimalNumericStringAmount2)) {
+		if (string_is_decimal((const int8_t *)(inputDecimalNumericStringAmount2))) {
 			return (uint8_t* const ) string_copy(outputDecimalNumericString, outputDecimalNumericStringTotalLength, inputDecimalNumericStringAmount2);
 		} else {
 			return outputDecimalNumericString;
@@ -4504,11 +4506,11 @@ uint8_t* const string_addDecimalNumericStrings(uint8_t *const outputDecimalNumer
 	//==============================================================================================================================================================
 	memset(amount1, 0, (outputDecimalNumericStringLength + 1));
 	memset(amount1, '0', outputDecimalNumericStringLength);
-	strncpy(amount1 + (string_length(amount1) - inputAmount1Length), inputDecimalNumericStringAmount1, inputAmount1Length);
+	strncpy((char *)(amount1 + (string_length(amount1) - inputAmount1Length)), (const char *)(inputDecimalNumericStringAmount1), inputAmount1Length);
 	//==============================================================================================================================================================
 	memset(amount2, 0, (outputDecimalNumericStringLength + 1));
 	memset(amount2, '0', outputDecimalNumericStringLength);
-	strncpy(amount2 + (string_length(amount2) - inputAmount2Length), inputDecimalNumericStringAmount2, inputAmount2Length);
+	strncpy((char *)(amount2 + (string_length(amount2) - inputAmount2Length)), (const char *)(inputDecimalNumericStringAmount2), inputAmount2Length);
 	//==============================================================================================================================================================
 	uint64_t i = 0;
 	uint64_t nLastTen = 0;
@@ -4737,24 +4739,24 @@ void cstrview_sample(void){
     uint8_t bufmem[256];
     cstrbuffer_t b;
     cstrbuffer_init(&b, bufmem, sizeof(bufmem));
-    cstrbuffer_append_cstr(&b, "Hello");
+    cstrbuffer_append_cstr(&b, (const uint8_t *)("Hello"));
     cstrbuffer_append_char(&b, ' ');
-    cstrbuffer_append_cstr(&b, "World!");
+    cstrbuffer_append_cstr(&b, (const uint8_t *)("World!"));
     printf("buffer: [%s]\n", cstrbuffer_cstr(&b));
 
     // View test
     cstrview_t v = cstrbuffer_view(&b);
     printf("view.len = %zu, starts_with(\"He\") = %d\n",
            v.len,
-           cstrview_starts_with(v, cstrview_from_cstr("He")));
+           cstrview_starts_with(v, cstrview_from_cstr((const uint8_t *)("He"))));
 
     // Builder test
     uint8_t buildmem[512];
     cstrbuilder_t bld;
     cstrbuilder_init(&bld, buildmem, sizeof(buildmem));
-    cstrbuilder_append_line(&bld, "line 1");
+    cstrbuilder_append_line(&bld, (const uint8_t *)("line 1"));
     bld.indent = 1;
-    cstrbuilder_append_line(&bld, "indented line");
+    cstrbuilder_append_line(&bld, (const uint8_t *)("indented line"));
     printf("builder result:\n%s", cstrbuilder_cstr(&bld));
 
 
@@ -4765,7 +4767,7 @@ void cstrview_sample(void){
 		fprintf(stdout, "p: %s\n", p);
 		cstrview_t text = cstrview_from_cstr(p);
 		cstrview_tokenizer_t tok;
-		cstrview_tokenizer_init(&tok, text, ";");
+		cstrview_tokenizer_init(&tok, text, (const uint8_t *)(";"));
 
 		cstrview_t tokv;
 		while (cstrview_tokenizer_next(&tok, &tokv)) {
@@ -4776,13 +4778,13 @@ void cstrview_sample(void){
 
     ///=================================================================================
     {
-		cstrview_t text = cstrview_from_cstr("  \"hello world\" , foo , bar   ,  \"x\\\"y\" ");
+		cstrview_t text = cstrview_from_cstr((const uint8_t *)("  \"hello world\" , foo , bar   ,  \"x\\\"y\" "));
 
 		cstrview_tokenizer_t tok;
 		cstrview_tokenizer_init_adv(
 			&tok,
 			text,
-			",",
+			(const uint8_t *)(","),
 			1,  // trim
 			1,  // quotes
 			1   // escape
@@ -4841,7 +4843,7 @@ void cstrfixed_sample(void) {
 }
 
 //-------------------------------------------------------------------
-int main___() {
+int main() {
 
 // 	//    unsigned char input = 127;
 // 	//     unsigned char output = unsignedChar_convertFromIntegerToBcd(127);
@@ -8448,7 +8450,7 @@ int main___() {
 
 
 
-	// 	Debug123 debug = DEBUG_INITIALIZE(filesss, NULL, true, true, true, true, true, NULL, 0);
+	// 	Debug123 debug = DEBUG_INITIALIZE_123(filesss, NULL, true, true, true, true, true, NULL, 0);
 
 	// 	fprintf(stdout, "%s\n", debug.files);
 
@@ -8719,10 +8721,6 @@ int main___() {
 //	cstrview_sample();
 //	cstrfixed_sample();
 
-		fprintf(stdout, "----------------------------------\n");
-		fprintf(stderr, "----------------------------------\n");
-
-	//test_run_all(NULL);
 
 	return 0;
 }

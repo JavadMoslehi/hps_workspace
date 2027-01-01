@@ -45,46 +45,46 @@ uint8_t* responseApdu_getDescriptionOfSw1Sw2(ResponseApdu* thisResponseApdu, uin
     switch (thisResponseApdu->SWA) {
             //=====================================================================================================
         case 0x61:
-            p = "Command successfully executed";
+            p = (uint8_t *)("Command successfully executed");
             break;
             //=====================================================================================================
         case 0x62:
             switch (thisResponseApdu->SWB) {
                     //-------------------------------------------------------------------------------------------------
                 case 0x00:
-                    p = "No information given (NV-Ram not changed)";
+                    p = (uint8_t *)("No information given (NV-Ram not changed)");
                     break;
                     //-------------------------------------------------------------------------------------------------
                 case 0x01:
-                    p = "NV-Ram not changed 1.";
+                    p = (uint8_t *)("NV-Ram not changed 1.");
                     break;
                     //-------------------------------------------------------------------------------------------------
                 case 0x81:
-                    p = "Part of returned data may be corrupted";
+                    p = (uint8_t *)("Part of returned data may be corrupted");
                     break;
                     //-------------------------------------------------------------------------------------------------
                 case 0x82:
-                    p = "End of file/record reached before reading Le bytes";
+                    p = (uint8_t *)("End of file/record reached before reading Le bytes");
                     break;
                     //-------------------------------------------------------------------------------------------------
                 case 0x83:
-                    p = "Selected file invalidated";
+                    p = (uint8_t *)("Selected file invalidated");
                     break;
                     //-------------------------------------------------------------------------------------------------
                 case 0x84:
-                    p = "Selected file is not valid. FCI not formated according to ISO";
+                    p = (uint8_t *)("Selected file is not valid. FCI not formated according to ISO");
                     break;
                     //-------------------------------------------------------------------------------------------------
                 case 0x85:
-                    p = "No input data available from a sensor on the card. No Purse Engine enslaved for R3bc";
+                    p = (uint8_t *)("No input data available from a sensor on the card. No Purse Engine enslaved for R3bc");
                     break;
                     //-------------------------------------------------------------------------------------------------
                 case 0xA2:
-                    p = "Wrong R-MAC";
+                    p = (uint8_t *)("Wrong R-MAC");
                     break;
                     //-------------------------------------------------------------------------------------------------
                 case 0xA4:
-                    p = "Card locked (during reset())";
+                    p = (uint8_t *)("Card locked (during reset())");
                     break;
                     //-------------------------------------------------------------------------------------------------
                 case 0xC0:
@@ -103,31 +103,31 @@ uint8_t* responseApdu_getDescriptionOfSw1Sw2(ResponseApdu* thisResponseApdu, uin
                 case 0xCD:
                 case 0xCE:
                 case 0xCF:
-                    p = "Counter with value x (command dependent)";
+                    p = (uint8_t *)("Counter with value x (command dependent)");
                     break;
                     //-------------------------------------------------------------------------------------------------
                 case 0xF1:
-                    p = "Wrong C-MAC";
+                    p = (uint8_t *)("Wrong C-MAC");
                     break;
                     //-------------------------------------------------------------------------------------------------
                 case 0xF3:
-                    p = "Internal reset";
+                    p = (uint8_t *)("Internal reset");
                     break;
                     //-------------------------------------------------------------------------------------------------
                 case 0xF5:
-                    p = "Default agent locked";
+                    p = (uint8_t *)("Default agent locked");
                     break;
                     //-------------------------------------------------------------------------------------------------
                 case 0xF7:
-                    p = "Cardholder locked";
+                    p = (uint8_t *)("Cardholder locked");
                     break;
                     //-------------------------------------------------------------------------------------------------
                 case 0xF8:
-                    p = "Basement is current agent";
+                    p = (uint8_t *)("Basement is current agent");
                     break;
                     //-------------------------------------------------------------------------------------------------
                 case 0xF9:
-                    p = "CALC Key Set not unblocked";
+                    p = (uint8_t *)("CALC Key Set not unblocked");
                     break;
                     //-------------------------------------------------------------------------------------------------
             }
@@ -136,46 +136,46 @@ uint8_t* responseApdu_getDescriptionOfSw1Sw2(ResponseApdu* thisResponseApdu, uin
         case 0x63:
             switch (thisResponseApdu->SWB) {
                 case 0x00:
-                    p = "No information given (NV-Ram changed)";
+                    p = (uint8_t *)("No information given (NV-Ram changed)");
                     break;
                 case 0x81:
-                    p = "File filled up by the last write. Loading/updating is not allowed.";
+                    p = (uint8_t *)("File filled up by the last write. Loading/updating is not allowed.");
                     break;
                 case 0x82:
-                    p = "Card key not supported.";
+                    p = (uint8_t *)("Card key not supported.");
                     break;
                 case 0x83:
-                    p = "Reader key not supported.";
+                    p = (uint8_t *)("Reader key not supported.");
                     break;
                 case 0x84:
-                    p = "Plaintext transmission not supported.";
+                    p = (uint8_t *)("Plaintext transmission not supported.");
                     break;
                 case 0x85:
-                    p = "Secured transmission not supported.";
+                    p = (uint8_t *)("Secured transmission not supported.");
                     break;
                 case 0x86:
-                    p = "Volatile memory is not available.";
+                    p = (uint8_t *)("Volatile memory is not available.");
                     break;
                 case 0x87:
-                    p = "Non-volatile memory is not available.";
+                    p = (uint8_t *)("Non-volatile memory is not available.");
                     break;
                 case 0x88:
-                    p = "Key number not valid.";
+                    p = (uint8_t *)("Key number not valid.");
                     break;
                 case 0x89:
-                    p = "Key length is not correct.";
+                    p = (uint8_t *)("Key length is not correct.");
                     break;
                 case 0xC0:
-                    p = "Verify fail, no try left.";
+                    p = (uint8_t *)("Verify fail, no try left.");
                     break;
                 case 0xC1:
-                    p = "Verify fail, 1 try left.";
+                    p = (uint8_t *)("Verify fail, 1 try left.");
                     break;
                 case 0xC2:
-                    p = "Verify fail, 2 tries left.";
+                    p = (uint8_t *)("Verify fail, 2 tries left.");
                     break;
                 case 0xC3:
-                    p = "Verify fail, 3 tries left.";
+                    p = (uint8_t *)("Verify fail, 3 tries left.");
                     break;
                 case 0xC4:
                 case 0xC5:
@@ -189,13 +189,13 @@ uint8_t* responseApdu_getDescriptionOfSw1Sw2(ResponseApdu* thisResponseApdu, uin
                 case 0xCD:
                 case 0xCE:
                 case 0xCF:
-                    p = "The counter has reached the value ‘x’ (0 = x = 15) (command dependent).";
+                    p = (uint8_t *)("The counter has reached the value ‘x’ (0 = x = 15) (command dependent).");
                     break;
                 case 0xF1:
-                    p = "More data expected.";
+                    p = (uint8_t *)("More data expected.");
                     break;
                 case 0xF2:
-                    p = "More data expected and proactive command pending.";
+                    p = (uint8_t *)("More data expected and proactive command pending.");
                     break;
             }
             break;
@@ -203,10 +203,10 @@ uint8_t* responseApdu_getDescriptionOfSw1Sw2(ResponseApdu* thisResponseApdu, uin
         case 0x64:
             switch (thisResponseApdu->SWB) {
                 case 0x00:
-                    p = "No information given (NV-Ram not changed)";
+                    p = (uint8_t *)("No information given (NV-Ram not changed)");
                     break;
                 case 0x01:
-                    p = "Command timeout. Immediate response required by the card.";
+                    p = (uint8_t *)("Command timeout. Immediate response required by the card.");
                     break;
             }
             break;
@@ -214,13 +214,13 @@ uint8_t* responseApdu_getDescriptionOfSw1Sw2(ResponseApdu* thisResponseApdu, uin
         case 0x65:
             switch (thisResponseApdu->SWB) {
                 case 0x00:
-                    p = "No information given";
+                    p = (uint8_t *)("No information given");
                     break;
                 case 0x01:
-                    p = "Write error. Memory failure. There have been problems in writing or reading the EEPROM. Other hardware problems may also bring this error.";
+                    p = (uint8_t *)("Write error. Memory failure. There have been problems in writing or reading the EEPROM. Other hardware problems may also bring this error.");
                     break;
                 case 0x81:
-                    p = "Memory failure";
+                    p = (uint8_t *)("Memory failure");
                     break;
             }
             break;
@@ -228,22 +228,22 @@ uint8_t* responseApdu_getDescriptionOfSw1Sw2(ResponseApdu* thisResponseApdu, uin
         case 0x66:
             switch (thisResponseApdu->SWB) {
                 case 0x00:
-                    p = "Error while receiving (timeout)";
+                    p = (uint8_t *)("Error while receiving (timeout)");
                     break;
                 case 0x01:
-                    p = "Error while receiving (character parity error)";
+                    p = (uint8_t *)("Error while receiving (character parity error)");
                     break;
                 case 0x02:
-                    p = "Wrong checksum";
+                    p = (uint8_t *)("Wrong checksum");
                     break;
                 case 0x03:
-                    p = "The current DF file without FCI";
+                    p = (uint8_t *)("The current DF file without FCI");
                     break;
                 case 0x04:
-                    p = "No SF or KF under the current DF";
+                    p = (uint8_t *)("No SF or KF under the current DF");
                     break;
                 case 0x69:
-                    p = "Incorrect Encryption/Decryption Padding";
+                    p = (uint8_t *)("Incorrect Encryption/Decryption Padding");
                     break;
             }
             break;
@@ -251,10 +251,10 @@ uint8_t* responseApdu_getDescriptionOfSw1Sw2(ResponseApdu* thisResponseApdu, uin
         case 0x67:
             switch (thisResponseApdu->SWB) {
                 case 0x00:
-                    p = "Wrong length";
+                    p = (uint8_t *)("Wrong length");
                     break;
                 default:
-                    p = "length incorrect (procedure)(ISO 7816-3)";
+                    p = (uint8_t *)("length incorrect (procedure)(ISO 7816-3)");
                     break;
             }
             break;
@@ -262,19 +262,19 @@ uint8_t* responseApdu_getDescriptionOfSw1Sw2(ResponseApdu* thisResponseApdu, uin
         case 0x68:
             switch (thisResponseApdu->SWB) {
                 case 0x00:
-                    p = "No information given (The request function is not supported by the card)";
+                    p = (uint8_t *)("No information given (The request function is not supported by the card)");
                     break;
                 case 0x81:
-                    p = "Logical channel not supported";
+                    p = (uint8_t *)("Logical channel not supported");
                     break;
                 case 0x82:
-                    p = "Secure messaging not supported";
+                    p = (uint8_t *)("Secure messaging not supported");
                     break;
                 case 0x83:
-                    p = "Last command of the chain expected";
+                    p = (uint8_t *)("Last command of the chain expected");
                     break;
                 case 0x84:
-                    p = "Command chaining not supported";
+                    p = (uint8_t *)("Command chaining not supported");
                     break;
             }
             break;
@@ -282,46 +282,46 @@ uint8_t* responseApdu_getDescriptionOfSw1Sw2(ResponseApdu* thisResponseApdu, uin
         case 0x69:
             switch (thisResponseApdu->SWB) {
                 case 0x00:
-                    p = "No information given (Command not allowed)";
+                    p = (uint8_t *)("No information given (Command not allowed)");
                     break;
                 case 0x01:
-                    p = "Command not accepted (inactive state)";
+                    p = (uint8_t *)("Command not accepted (inactive state)");
                     break;
                 case 0x81:
-                    p = "Command incompatible with file structure";
+                    p = (uint8_t *)("Command incompatible with file structure");
                     break;
                 case 0x82:
-                    p = "Security condition not satisfied.";
+                    p = (uint8_t *)("Security condition not satisfied.");
                     break;
                 case 0x83:
-                    p = "Authentication method blocked";
+                    p = (uint8_t *)("Authentication method blocked");
                     break;
                 case 0x84:
-                    p = "Referenced data reversibly blocked (invalidated)";
+                    p = (uint8_t *)("Referenced data reversibly blocked (invalidated)");
                     break;
                 case 0x85:
-                    p = "Conditions of use not satisfied.";
+                    p = (uint8_t *)("Conditions of use not satisfied.");
                     break;
                 case 0x86:
-                    p = "Command not allowed (no current EF)";
+                    p = (uint8_t *)("Command not allowed (no current EF)");
                     break;
                 case 0x87:
-                    p = "Expected secure messaging (SM) object missing";
+                    p = (uint8_t *)("Expected secure messaging (SM) object missing");
                     break;
                 case 0x88:
-                    p = "Incorrect secure messaging (SM) data object";
+                    p = (uint8_t *)("Incorrect secure messaging (SM) data object");
                     break;
                 case 0x96:
-                    p = "Data must be updated again";
+                    p = (uint8_t *)("Data must be updated again");
                     break;
                 case 0xE1:
-                    p = "POL1 of the currently Enabled Profile prevents this action.";
+                    p = (uint8_t *)("POL1 of the currently Enabled Profile prevents this action.");
                     break;
                 case 0xF0:
-                    p = "Permission Denied";
+                    p = (uint8_t *)("Permission Denied");
                     break;
                 case 0xF1:
-                    p = "Permission Denied – Missing Privilege";
+                    p = (uint8_t *)("Permission Denied – Missing Privilege");
                     break;
             }
             break;
@@ -329,43 +329,43 @@ uint8_t* responseApdu_getDescriptionOfSw1Sw2(ResponseApdu* thisResponseApdu, uin
         case 0x6A:
             switch (thisResponseApdu->SWB) {
                 case 0x00:
-                    p = "No information given (Bytes P1 and/or P2 are incorrect)";
+                    p = (uint8_t *)("No information given (Bytes P1 and/or P2 are incorrect)");
                     break;
                 case 0x80:
-                    p = "The parameters in the data field are incorrect.";
+                    p = (uint8_t *)("The parameters in the data field are incorrect.");
                     break;
                 case 0x81:
-                    p = "Function not supported";
+                    p = (uint8_t *)("Function not supported");
                     break;
                 case 0x82:
-                    p = "File not found";
+                    p = (uint8_t *)("File not found");
                     break;
                 case 0x83:
-                    p = "Record not found";
+                    p = (uint8_t *)("Record not found");
                     break;
                 case 0x84:
-                    p = "There is insufficient memory space in record or file";
+                    p = (uint8_t *)("There is insufficient memory space in record or file");
                     break;
                 case 0x85:
-                    p = "Lc inconsistent with TLV structure";
+                    p = (uint8_t *)("Lc inconsistent with TLV structure");
                     break;
                 case 0x86:
-                    p = "Incorrect P1 or P2 parameter.";
+                    p = (uint8_t *)("Incorrect P1 or P2 parameter.");
                     break;
                 case 0x87:
-                    p = "Lc inconsistent with P1-P2";
+                    p = (uint8_t *)("Lc inconsistent with P1-P2");
                     break;
                 case 0x88:
-                    p = "Referenced data not found";
+                    p = (uint8_t *)("Referenced data not found");
                     break;
                 case 0x89:
-                    p = "File already exists";
+                    p = (uint8_t *)("File already exists");
                     break;
                 case 0x8A:
-                    p = "DF name already exists.";
+                    p = (uint8_t *)("DF name already exists.");
                     break;
                 case 0xF0:
-                    p = "Wrong parameter value";
+                    p = (uint8_t *)("Wrong parameter value");
                     break;
             }
             break;
@@ -373,10 +373,10 @@ uint8_t* responseApdu_getDescriptionOfSw1Sw2(ResponseApdu* thisResponseApdu, uin
         case 0x6B:
             switch (thisResponseApdu->SWB) {
                 case 0x00:
-                    p = "Wrong parameter(s) P1-P2";
+                    p = (uint8_t *)("Wrong parameter(s) P1-P2");
                     break;
                 default:
-                    p = "Reference incorrect (procedure byte), (ISO 7816-3)";
+                    p = (uint8_t *)("Reference incorrect (procedure byte), (ISO 7816-3)");
                     break;
             }
             break;
@@ -384,10 +384,10 @@ uint8_t* responseApdu_getDescriptionOfSw1Sw2(ResponseApdu* thisResponseApdu, uin
         case 0x6C:
             switch (thisResponseApdu->SWB) {
                 case 0x00:
-                    p = "Incorrect P3 length.";
+                    p = (uint8_t *)("Incorrect P3 length.");
                     break;
                 default:
-                    p = "Bad length value in Le; ‘xx’ is the correct exact Le";
+                    p = (uint8_t *)("Bad length value in Le; ‘xx’ is the correct exact Le");
                     break;
             }
             break;
@@ -395,10 +395,10 @@ uint8_t* responseApdu_getDescriptionOfSw1Sw2(ResponseApdu* thisResponseApdu, uin
         case 0x6D:
             switch (thisResponseApdu->SWB) {
                 case 0x00:
-                    p = "Instruction code not supported or invalid";
+                    p = (uint8_t *)("Instruction code not supported or invalid");
                     break;
                 default:
-                    p = "Instruction code not programmed or invalid (procedure byte), (ISO 7816-3)";
+                    p = (uint8_t *)("Instruction code not programmed or invalid (procedure byte), (ISO 7816-3)");
                     break;
             }
             break;
@@ -406,10 +406,10 @@ uint8_t* responseApdu_getDescriptionOfSw1Sw2(ResponseApdu* thisResponseApdu, uin
         case 0x6E:
             switch (thisResponseApdu->SWB) {
                 case 0x00:
-                    p = "Class not supported";
+                    p = (uint8_t *)("Class not supported");
                     break;
                 default:
-                    p = "Instruction class not supported (procedure byte), (ISO 7816-3)";
+                    p = (uint8_t *)("Instruction class not supported (procedure byte), (ISO 7816-3)");
                     break;
             }
             break;
@@ -417,15 +417,15 @@ uint8_t* responseApdu_getDescriptionOfSw1Sw2(ResponseApdu* thisResponseApdu, uin
         case 0x6F:
             switch (thisResponseApdu->SWB) {
                 case 0x00:
-                    p = "Command aborted – more exact diagnosis not possible (e.g., operating system error).";
+                    p = (uint8_t *)("Command aborted – more exact diagnosis not possible (e.g., operating system error).");
                     break;
                     break;
                 case 0xFF:
-                    p = "Card dead (overuse, …)";
+                    p = (uint8_t *)("Card dead (overuse, …)");
                     break;
                     break;
                 default:
-                    p = "No precise diagnosis (procedure byte), (ISO 7816-3)";
+                    p = (uint8_t *)("No precise diagnosis (procedure byte), (ISO 7816-3)");
                     break;
                     break;
             }
@@ -434,16 +434,16 @@ uint8_t* responseApdu_getDescriptionOfSw1Sw2(ResponseApdu* thisResponseApdu, uin
         case 0x90:
             switch (thisResponseApdu->SWB) {
                 case 0x00:
-                    p = "Command successfully executed (OK).";
+                    p = (uint8_t *)("Command successfully executed (OK).");
                     break;
                 case 0x04:
-                    p = "PIN not succesfully verified, 3 or more PIN tries left";
+                    p = (uint8_t *)("PIN not succesfully verified, 3 or more PIN tries left");
                     break;
                 case 0x08:
-                    p = "Key/file not found";
+                    p = (uint8_t *)("Key/file not found");
                     break;
                 case 0x80:
-                    p = "Unblock Try Counter has reached zero";
+                    p = (uint8_t *)("Unblock Try Counter has reached zero");
                     break;
             }
             break;
@@ -451,79 +451,79 @@ uint8_t* responseApdu_getDescriptionOfSw1Sw2(ResponseApdu* thisResponseApdu, uin
         case 0x91:
             switch (thisResponseApdu->SWB) {
                 case 0x00:
-                    p = "OK";
+                    p = (uint8_t *)("OK");
                     break;
                 case 0x01:
-                    p = "States.activity, States.lock Status or States.lockable has wrong value";
+                    p = (uint8_t *)("States.activity, States.lock Status or States.lockable has wrong value");
                     break;
                 case 0x02:
-                    p = "Transaction number reached its limit";
+                    p = (uint8_t *)("Transaction number reached its limit");
                     break;
                 case 0x0C:
-                    p = "No changes";
+                    p = (uint8_t *)("No changes");
                     break;
                 case 0x0E:
-                    p = "Insufficient NV-Memory to complete command";
+                    p = (uint8_t *)("Insufficient NV-Memory to complete command");
                     break;
                 case 0x1C:
-                    p = "Command code not supported";
+                    p = (uint8_t *)("Command code not supported");
                     break;
                 case 0x1E:
-                    p = "CRC or MAC does not match data";
+                    p = (uint8_t *)("CRC or MAC does not match data");
                     break;
                 case 0x40:
-                    p = "Invalid key number specified";
+                    p = (uint8_t *)("Invalid key number specified");
                     break;
                 case 0x7E:
-                    p = "Length of command string invalid";
+                    p = (uint8_t *)("Length of command string invalid");
                     break;
                 case 0x9D:
-                    p = "Not allow the requested command";
+                    p = (uint8_t *)("Not allow the requested command");
                     break;
                 case 0x9E:
-                    p = "Value of the parameter invalid";
+                    p = (uint8_t *)("Value of the parameter invalid");
                     break;
                 case 0xA0:
-                    p = "Requested AID not present on PICC";
+                    p = (uint8_t *)("Requested AID not present on PICC");
                     break;
                 case 0xA1:
-                    p = "Unrecoverable error within application";
+                    p = (uint8_t *)("Unrecoverable error within application");
                     break;
                 case 0xAE:
-                    p = "Authentication status does not allow the requested command";
+                    p = (uint8_t *)("Authentication status does not allow the requested command");
                     break;
                 case 0xAF:
-                    p = "Additional data frame is expected to be sent";
+                    p = (uint8_t *)("Additional data frame is expected to be sent");
                     break;
                 case 0xBE:
-                    p = "Out of boundary";
+                    p = (uint8_t *)("Out of boundary");
                     break;
                 case 0xC1:
-                    p = "Unrecoverable error within PICC";
+                    p = (uint8_t *)("Unrecoverable error within PICC");
                     break;
                 case 0xCA:
-                    p = "Previous Command was not fully completed";
+                    p = (uint8_t *)("Previous Command was not fully completed");
                     break;
                 case 0xCD:
-                    p = "PICC was disabled by an unrecoverable error";
+                    p = (uint8_t *)("PICC was disabled by an unrecoverable error");
                     break;
                 case 0xCE:
-                    p = "Number of Applications limited to 28";
+                    p = (uint8_t *)("Number of Applications limited to 28");
                     break;
                 case 0xDE:
-                    p = "File or application already exists";
+                    p = (uint8_t *)("File or application already exists");
                     break;
                 case 0xEE:
-                    p = "Could not complete NV-write operation due to loss of power";
+                    p = (uint8_t *)("Could not complete NV-write operation due to loss of power");
                     break;
                 case 0xF0:
-                    p = "Specified file number does not exist";
+                    p = (uint8_t *)("Specified file number does not exist");
                     break;
                 case 0xF1:
-                    p = "Unrecoverable error within file";
+                    p = (uint8_t *)("Unrecoverable error within file");
                     break;
                 default:
-                    p = "";
+                    p = (uint8_t *)("");
                     break;
             }
             break;
@@ -545,13 +545,13 @@ uint8_t* responseApdu_getDescriptionOfSw1Sw2(ResponseApdu* thisResponseApdu, uin
                 case 0x0D:
                 case 0x0E:
                 case 0x0F:
-                    p = "I	Writing to EEPROM successful after ‘x’ attempts.";
+                    p = (uint8_t *)("I	Writing to EEPROM successful after ‘x’ attempts.");
                     break;
                 case 0x10:
-                    p = "E	Insufficient memory. No more storage available.";
+                    p = (uint8_t *)("E	Insufficient memory. No more storage available.");
                     break;
                 case 0x40:
-                    p = "E	Writing to EEPROM not successful.";
+                    p = (uint8_t *)("E	Writing to EEPROM not successful.");
                     break;
             }
             break;
@@ -559,13 +559,13 @@ uint8_t* responseApdu_getDescriptionOfSw1Sw2(ResponseApdu* thisResponseApdu, uin
         case 0x93:
             switch (thisResponseApdu->SWB) {
                 case 0x01:
-                    p = "Integrity error";
+                    p = (uint8_t *)("Integrity error");
                     break;
                 case 0x02:
-                    p = "Candidate S2 invalid";
+                    p = (uint8_t *)("Candidate S2 invalid");
                     break;
                 case 0x03:
-                    p = "Application is permanently locked";
+                    p = (uint8_t *)("Application is permanently locked");
                     break;
             }
             break;
@@ -573,31 +573,31 @@ uint8_t* responseApdu_getDescriptionOfSw1Sw2(ResponseApdu* thisResponseApdu, uin
         case 0x94:
             switch (thisResponseApdu->SWB) {
                 case 0x00:
-                    p = "No EF selected.";
+                    p = (uint8_t *)("No EF selected.");
                     break;
                 case 0x01:
-                    p = "Candidate currency code does not match purse currency";
+                    p = (uint8_t *)("Candidate currency code does not match purse currency");
                     break;
                 case 0x02:
-                    p = "Candidate amount too high/Address range exceeded.";
+                    p = (uint8_t *)("Candidate amount too high/Address range exceeded.");
                     break;
                 case 0x03:
-                    p = "Candidate amount too low";
+                    p = (uint8_t *)("Candidate amount too low");
                     break;
                 case 0x04:
-                    p = "FID not found, record not found or comparison pattern not found.";
+                    p = (uint8_t *)("FID not found, record not found or comparison pattern not found.");
                     break;
                 case 0x05:
-                    p = "Problems in the data field";
+                    p = (uint8_t *)("Problems in the data field");
                     break;
                 case 0x06:
-                    p = "Required MAC unavailable";
+                    p = (uint8_t *)("Required MAC unavailable");
                     break;
                 case 0x07:
-                    p = "Bad currency : purse engine has no slot with R3bc currency";
+                    p = (uint8_t *)("Bad currency : purse engine has no slot with R3bc currency");
                     break;
                 case 0x08:
-                    p = "R3bc currency not supported in purse engine/Selected file type does not match command.";
+                    p = (uint8_t *)("R3bc currency not supported in purse engine/Selected file type does not match command.");
                     break;
             }
             break;
@@ -605,7 +605,7 @@ uint8_t* responseApdu_getDescriptionOfSw1Sw2(ResponseApdu* thisResponseApdu, uin
         case 0x95:
             switch (thisResponseApdu->SWB) {
                 case 0x80:
-                    p = "Bad sequence";
+                    p = (uint8_t *)("Bad sequence");
                     break;
             }
             break;
@@ -613,7 +613,7 @@ uint8_t* responseApdu_getDescriptionOfSw1Sw2(ResponseApdu* thisResponseApdu, uin
         case 0x96:
             switch (thisResponseApdu->SWB) {
                 case 0x81:
-                    p = "Slave not found";
+                    p = (uint8_t *)("Slave not found");
                     break;
             }
             break;
@@ -621,31 +621,31 @@ uint8_t* responseApdu_getDescriptionOfSw1Sw2(ResponseApdu* thisResponseApdu, uin
         case 0x97:
             switch (thisResponseApdu->SWB) {
                 case 0x00:
-                    p = "PIN blocked and Unblock Try Counter is 1 or 2";
+                    p = (uint8_t *)("PIN blocked and Unblock Try Counter is 1 or 2");
                     break;
                 case 0x02:
-                    p = "Main keys are blocked";
+                    p = (uint8_t *)("Main keys are blocked");
                     break;
                 case 0x04:
-                    p = "PIN not succesfully verified, 3 or more PIN tries left";
+                    p = (uint8_t *)("PIN not succesfully verified, 3 or more PIN tries left");
                     break;
                 case 0x84:
-                    p = "Base key";
+                    p = (uint8_t *)("Base key");
                     break;
                 case 0x85:
-                    p = "Limit exceeded – C-MAC key";
+                    p = (uint8_t *)("Limit exceeded – C-MAC key");
                     break;
                 case 0x86:
-                    p = "SM error – Limit exceeded – R-MAC key";
+                    p = (uint8_t *)("SM error – Limit exceeded – R-MAC key");
                     break;
                 case 0x87:
-                    p = "Limit exceeded – sequence counter";
+                    p = (uint8_t *)("Limit exceeded – sequence counter");
                     break;
                 case 0x88:
-                    p = "Limit exceeded – R-MAC length";
+                    p = (uint8_t *)("Limit exceeded – R-MAC length");
                     break;
                 case 0x89:
-                    p = "Service not available";
+                    p = (uint8_t *)("Service not available");
                     break;
             }
             break;
@@ -653,22 +653,22 @@ uint8_t* responseApdu_getDescriptionOfSw1Sw2(ResponseApdu* thisResponseApdu, uin
         case 0x98:
             switch (thisResponseApdu->SWB) {
                 case 0x02:
-                    p = "No PIN defined.";
+                    p = (uint8_t *)("No PIN defined.");
                     break;
                 case 0x04:
-                    p = "Access conditions not satisfied, authentication failed.";
+                    p = (uint8_t *)("Access conditions not satisfied, authentication failed.");
                     break;
                 case 0x35:
-                    p = "ASK RANDOM or GIVE RANDOM not executed.";
+                    p = (uint8_t *)("ASK RANDOM or GIVE RANDOM not executed.");
                     break;
                 case 0x40:
-                    p = "PIN verification not successful.";
+                    p = (uint8_t *)("PIN verification not successful.");
                     break;
                 case 0x50:
-                    p = "INCREASE or DECREASE could not be executed because a limit has been reached.";
+                    p = (uint8_t *)("INCREASE or DECREASE could not be executed because a limit has been reached.");
                     break;
                 case 0x62:
-                    p = "Authentication Error, application specific (incorrect MAC)";
+                    p = (uint8_t *)("Authentication Error, application specific (incorrect MAC)");
                     break;
             }
             break;
@@ -676,22 +676,22 @@ uint8_t* responseApdu_getDescriptionOfSw1Sw2(ResponseApdu* thisResponseApdu, uin
         case 0x99:
             switch (thisResponseApdu->SWB) {
                 case 0x00:
-                    p = "1 PIN try left";
+                    p = (uint8_t *)("1 PIN try left");
                     break;
                 case 0x04:
-                    p = "PIN not succesfully verified, 1 PIN try left";
+                    p = (uint8_t *)("PIN not succesfully verified, 1 PIN try left");
                     break;
                 case 0x85:
-                    p = "Wrong status – Cardholder lock";
+                    p = (uint8_t *)("Wrong status – Cardholder lock");
                     break;
                 case 0x86:
-                    p = "Missing privilege";
+                    p = (uint8_t *)("Missing privilege");
                     break;
                 case 0x87:
-                    p = "PIN is not installed";
+                    p = (uint8_t *)("PIN is not installed");
                     break;
                 case 0x88:
-                    p = "Wrong status – R-MAC state";
+                    p = (uint8_t *)("Wrong status – R-MAC state");
                     break;
             }
             break;
@@ -699,16 +699,16 @@ uint8_t* responseApdu_getDescriptionOfSw1Sw2(ResponseApdu* thisResponseApdu, uin
         case 0x9A:
             switch (thisResponseApdu->SWB) {
                 case 0x00:
-                    p = "2 PIN try left";
+                    p = (uint8_t *)("2 PIN try left");
                     break;
                 case 0x04:
-                    p = "PIN not succesfully verified, 2 PIN try left";
+                    p = (uint8_t *)("PIN not succesfully verified, 2 PIN try left");
                     break;
                 case 0x71:
-                    p = "Wrong parameter value – Double agent AID";
+                    p = (uint8_t *)("Wrong parameter value – Double agent AID");
                     break;
                 case 0x72:
-                    p = "Wrong parameter value – Double agent Type";
+                    p = (uint8_t *)("Wrong parameter value – Double agent Type");
                     break;
             }
             break;
@@ -716,133 +716,133 @@ uint8_t* responseApdu_getDescriptionOfSw1Sw2(ResponseApdu* thisResponseApdu, uin
         case 0x9D:
             switch (thisResponseApdu->SWB) {
                 case 0x05:
-                    p = "Incorrect certificate type";
+                    p = (uint8_t *)("Incorrect certificate type");
                     break;
                 case 0x07:
-                    p = "Incorrect session data size";
+                    p = (uint8_t *)("Incorrect session data size");
                     break;
                 case 0x08:
-                    p = "Incorrect DIR file record size";
+                    p = (uint8_t *)("Incorrect DIR file record size");
                     break;
                 case 0x09:
-                    p = "Incorrect FCI record size";
+                    p = (uint8_t *)("Incorrect FCI record size");
                     break;
                 case 0x0A:
-                    p = "Incorrect code size";
+                    p = (uint8_t *)("Incorrect code size");
                     break;
                 case 0x10:
-                    p = "Insufficient memory to load application";
+                    p = (uint8_t *)("Insufficient memory to load application");
                     break;
                 case 0x11:
-                    p = "Invalid AID";
+                    p = (uint8_t *)("Invalid AID");
                     break;
                 case 0x12:
-                    p = "Duplicate AID";
+                    p = (uint8_t *)("Duplicate AID");
                     break;
                 case 0x13:
-                    p = "Application previously loaded";
+                    p = (uint8_t *)("Application previously loaded");
                     break;
                 case 0x14:
-                    p = "Application history list full";
+                    p = (uint8_t *)("Application history list full");
                     break;
                 case 0x15:
-                    p = "Application not open";
+                    p = (uint8_t *)("Application not open");
                     break;
                 case 0x17:
-                    p = "Invalid offset";
+                    p = (uint8_t *)("Invalid offset");
                     break;
                 case 0x18:
-                    p = "Application already loaded";
+                    p = (uint8_t *)("Application already loaded");
                     break;
                 case 0x19:
-                    p = "Invalid certificate";
+                    p = (uint8_t *)("Invalid certificate");
                     break;
                 case 0x1A:
-                    p = "Invalid signature";
+                    p = (uint8_t *)("Invalid signature");
                     break;
                 case 0x1B:
-                    p = "Invalid KTU";
+                    p = (uint8_t *)("Invalid KTU");
                     break;
                 case 0x1D:
-                    p = "MSM controls not set";
+                    p = (uint8_t *)("MSM controls not set");
                     break;
                 case 0x1E:
-                    p = "Application signature does not exist";
+                    p = (uint8_t *)("Application signature does not exist");
                     break;
                 case 0x1F:
-                    p = "KTU does not exist";
+                    p = (uint8_t *)("KTU does not exist");
                     break;
                 case 0x20:
-                    p = "Application not loaded";
+                    p = (uint8_t *)("Application not loaded");
                     break;
                 case 0x21:
-                    p = "Invalid Open command data length";
+                    p = (uint8_t *)("Invalid Open command data length");
                     break;
                 case 0x30:
-                    p = "Check data parameter is incorrect (invalid start address)";
+                    p = (uint8_t *)("Check data parameter is incorrect (invalid start address)");
                     break;
                 case 0x31:
-                    p = "Check data parameter is incorrect (invalid length)";
+                    p = (uint8_t *)("Check data parameter is incorrect (invalid length)");
                     break;
                 case 0x32:
-                    p = "Check data parameter is incorrect (illegal memory check area)";
+                    p = (uint8_t *)("Check data parameter is incorrect (illegal memory check area)");
                     break;
                 case 0x40:
-                    p = "Invalid MSM Controls ciphertext";
+                    p = (uint8_t *)("Invalid MSM Controls ciphertext");
                     break;
                 case 0x41:
-                    p = "MSM controls already set";
+                    p = (uint8_t *)("MSM controls already set");
                     break;
                 case 0x42:
-                    p = "Set MSM Controls data length less than 2 bytes";
+                    p = (uint8_t *)("Set MSM Controls data length less than 2 bytes");
                     break;
                 case 0x43:
-                    p = "Invalid MSM Controls data length";
+                    p = (uint8_t *)("Invalid MSM Controls data length");
                     break;
                 case 0x44:
-                    p = "Excess MSM Controls ciphertext";
+                    p = (uint8_t *)("Excess MSM Controls ciphertext");
                     break;
                 case 0x45:
-                    p = "Verification of MSM Controls data failed";
+                    p = (uint8_t *)("Verification of MSM Controls data failed");
                     break;
                 case 0x50:
-                    p = "Invalid MCD Issuer production ID";
+                    p = (uint8_t *)("Invalid MCD Issuer production ID");
                     break;
                 case 0x51:
-                    p = "Invalid MCD Issuer ID";
+                    p = (uint8_t *)("Invalid MCD Issuer ID");
                     break;
                 case 0x52:
-                    p = "Invalid set MSM controls data date";
+                    p = (uint8_t *)("Invalid set MSM controls data date");
                     break;
                 case 0x53:
-                    p = "Invalid MCD number";
+                    p = (uint8_t *)("Invalid MCD number");
                     break;
                 case 0x54:
-                    p = "Reserved field error";
+                    p = (uint8_t *)("Reserved field error");
                     break;
                 case 0x55:
-                    p = "Reserved field error";
+                    p = (uint8_t *)("Reserved field error");
                     break;
                 case 0x56:
-                    p = "Reserved field error";
+                    p = (uint8_t *)("Reserved field error");
                     break;
                 case 0x57:
-                    p = "Reserved field error";
+                    p = (uint8_t *)("Reserved field error");
                     break;
                 case 0x60:
-                    p = "MAC verification failed";
+                    p = (uint8_t *)("MAC verification failed");
                     break;
                 case 0x61:
-                    p = "Maximum number of unblocks reached";
+                    p = (uint8_t *)("Maximum number of unblocks reached");
                     break;
                 case 0x62:
-                    p = "Card was not blocked";
+                    p = (uint8_t *)("Card was not blocked");
                     break;
                 case 0x63:
-                    p = "Crypto functions not available";
+                    p = (uint8_t *)("Crypto functions not available");
                     break;
                 case 0x64:
-                    p = "No application loaded";
+                    p = (uint8_t *)("No application loaded");
                     break;
             }
             break;
@@ -850,10 +850,10 @@ uint8_t* responseApdu_getDescriptionOfSw1Sw2(ResponseApdu* thisResponseApdu, uin
         case 0x9E:
             switch (thisResponseApdu->SWB) {
                 case 0x00:
-                    p = "PIN not installed";
+                    p = (uint8_t *)("PIN not installed");
                     break;
                 case 0x04:
-                    p = "PIN not succesfully verified, PIN not installed";
+                    p = (uint8_t *)("PIN not succesfully verified, PIN not installed");
                     break;
             }
             break;
@@ -861,33 +861,33 @@ uint8_t* responseApdu_getDescriptionOfSw1Sw2(ResponseApdu* thisResponseApdu, uin
         case 0x9F:
             switch (thisResponseApdu->SWB) {
                 case 0x00:
-                    p = "PIN blocked and Unblock Try Counter is 3";
+                    p = (uint8_t *)("PIN blocked and Unblock Try Counter is 3");
                     break;
                     break;
                 case 0x04:
-                    p = "PIN not succesfully verified, PIN blocked and Unblock Try Counter is 3";
+                    p = (uint8_t *)("PIN not succesfully verified, PIN blocked and Unblock Try Counter is 3");
                     break;
                     break;
                 default:
-                    p = "Command successfully executed; ‘xx’ bytes of data are available and can be requested using GET RESPONSE.";
+                    p = (uint8_t *)("Command successfully executed; ‘xx’ bytes of data are available and can be requested using GET RESPONSE.");
                     break;
             }
             break;
             //=====================================================================================================
         case 0x9B:
         case 0x9C:
-            p = "Application related status, (ISO 7816-3)";
+            p = (uint8_t *)("Application related status, (ISO 7816-3)");
             break;
 
             //=====================================================================================================
             //=====================================================================================================
             //=====================================================================================================
         default:
-            p = "No description";
+            p = (uint8_t *)("No description");
             break;
             //=====================================================================================================
     }
-    p ? strncpy(outputString, p, string_length(p)) : NULL;
+    p ? strncpy((char *)(outputString), (const char *)(p), string_length(p)) : NULL;
     return outputString;
 }
 
@@ -997,9 +997,9 @@ size_t responseApdu_toUint8Array(ResponseApdu* const thisResponseApdu, uint8_t o
 
 //must be test
 void responseApdu_debug(bool debugLevel, uint8_t* thisFile, const uint8_t* thisFunction, size_t thisLine, uint8_t* title, const ResponseApdu* const thisResponseApdu) {
-    debug_sendToFileStream(debugLevel, thisFile, thisFunction, thisLine, "host<-------------------Smart Card", NULL);
+    debug_sendToFileStream(debugLevel, (int8_t *)(thisFile), (const int8_t *)(thisFunction), thisLine, (int8_t *)("host<-------------------Smart Card"), NULL);
     uint8_t byteArray[2 * RESPONSE_APDU_MAXIMUM_OUTPUT_BUFFER_LENGTH] = {0};
     size_t byteArrayLength = responseApdu_toUint8Array((ResponseApdu*)thisResponseApdu, byteArray, ARRAY_LENGTH(byteArray));
-    debug_uint8Array_sendToFileStream(debugLevel, thisFile, thisFunction, thisLine, title, byteArray, byteArrayLength, NULL);
-    debug_sendToFileStream(debugLevel, thisFile, thisFunction, thisLine, "host<-------------------Smart Card", NULL);
+    debug_uint8Array_sendToFileStream(debugLevel, (int8_t *)(thisFile), (const int8_t *)(thisFunction), thisLine, (int8_t *)(title), (int8_t *)(byteArray), byteArrayLength, NULL);
+    debug_sendToFileStream(debugLevel, (int8_t *)(thisFile), (const int8_t *)(thisFunction), thisLine, (int8_t *)("host<-------------------Smart Card"), NULL);
 }

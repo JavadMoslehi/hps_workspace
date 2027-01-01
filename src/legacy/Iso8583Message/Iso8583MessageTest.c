@@ -10,19 +10,19 @@ void iso8583Message_pack_test1() {
 	iso8583Message_iso8583Message(&iso8583Message, sendingBuffer + 2, sizeof(sendingBuffer) - 2);
 
 	int ret1 = iso8583Message_pack(&iso8583Message, &transaction);
-	debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__,
-	__LINE__, NULL, "ret1 is %s", (ret1 >= 0) ? "correct" : "not correct");
+	debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__),
+	__LINE__, NULL, (int8_t *)("ret1 is %s"), (ret1 >= 0) ? "correct" : "not correct");
 	sendingBuffer[0] = ((uint8_t*) &iso8583Message.__byte__array__length__)[1];
 	sendingBuffer[1] = ((uint8_t*) &iso8583Message.__byte__array__length__)[0];
 	int len1 = iso8583Message.__byte__array__length__ + 2;
-	debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__,
-	__LINE__, NULL, "len1 is %d", len1);
-	debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__,
-	__LINE__, NULL, "len1 is %d", ret1);
-	debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__,
-	__LINE__, NULL, "iso8583Message.__byte__array__length__ is %d", iso8583Message.__byte__array__length__);
-	debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__,
-	__LINE__, NULL, "iso8583Message.__byte__array__length__ is %d", iso8583Message.__byte__array__length__);
+	debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__),
+	__LINE__, NULL, (int8_t *)("len1 is %d"), len1);
+	debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__),
+	__LINE__, NULL, (int8_t *)("len1 is %d"), ret1);
+	debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__),
+	__LINE__, NULL, (int8_t *)("iso8583Message.__byte__array__length__ is %d"), iso8583Message.__byte__array__length__);
+	debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__),
+	__LINE__, NULL, (int8_t *)("iso8583Message.__byte__array__length__ is %d"), iso8583Message.__byte__array__length__);
 	// for (size_t i = 0; i < len; i++)        {
 	//     fprintf(stdout, "%02x", *(sendingBuffer + i));
 	// }
@@ -53,42 +53,42 @@ void iso8583Message_packAndUnpack_test1() {
 	Iso8583Message iso8583Message = { 0 };
 	iso8583Message_iso8583Message(&iso8583Message, sendingBuffer + 2, sizeof(sendingBuffer) - 2);
 	int ret1 = iso8583Message_pack(&iso8583Message, &transaction);
-	debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__,
-	__LINE__, NULL, "ret1 is %s", (ret1 >= 0) ? "correct" : "not correct");
+	debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__),
+	__LINE__, NULL, (int8_t *)("ret1 is %s"), (ret1 >= 0) ? "correct" : "not correct");
 	iso8583Message_packLengthIntoSendingBuffer(&iso8583Message, sendingBuffer, sizeof(sendingBuffer));
 	// sendingBuffer[0] = ((uint8_t*)&iso8583Message.__byte__array__length__)[1];
 	// sendingBuffer[1] = ((uint8_t*)&iso8583Message.__byte__array__length__)[0];
 	sendingBufferLength = iso8583Message.__byte__array__length__ + 2;
-	debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__,
-	__LINE__, NULL, "sendingBufferLength is %d", sendingBufferLength);
-	debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__,
-	__LINE__, NULL, "ret1 is %d", ret1);
-	debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__,
-	__LINE__, NULL, "iso8583Message.__byte__array__length__ is %d", iso8583Message.__byte__array__length__);
-	debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__,
-	__LINE__, NULL, "iso8583Message.__byte__array__total__length__ is %d", iso8583Message.__byte__array__total__length__);
+	debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__),
+	__LINE__, NULL, (int8_t *)("sendingBufferLength is %d"), sendingBufferLength);
+	debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__),
+	__LINE__, NULL, (int8_t *)("ret1 is %d"), ret1);
+	debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__),
+	__LINE__, NULL, (int8_t *)("iso8583Message.__byte__array__length__ is %d"), iso8583Message.__byte__array__length__);
+	debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__),
+	__LINE__, NULL, (int8_t *)("iso8583Message.__byte__array__total__length__ is %d"), iso8583Message.__byte__array__total__length__);
 
 	uint8_t recievingBuffer[ISO_8583_MAXIMUM_BUFFER_LENGTH] = { 0x00, 0x89, 0x60, 0x00, 0x01, 0x01, 0x0C, 0x02, 0x10, 0x30, 0x38, 0x01, 0x00, 0x0E, 0x80, 0x00, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x20, 0x00, 0x00, 0x00, 0x43, 0x17, 0x19, 0x17, 0x12, 0x31, 0x01, 0x00, 0x32, 0x37, 0x35, 0x34, 0x38, 0x33, 0x36, 0x34, 0x31, 0x38, 0x38, 0x32, 0x30, 0x30, 0x30, 0x30, 0x34, 0x33, 0x30, 0x30, 0x30, 0x33, 0x34, 0x32, 0x37, 0x35, 0x34, 0x38, 0x00, 0x73, 0x00, 0x71, 0x39, 0x39, 0x00, 0x21, 0x4B, 0x48, 0x31, 0x34, 0x32, 0x30, 0x32, 0x33, 0x31, 0x32, 0x33, 0x31, 0x2C, 0x31, 0x37, 0x3A, 0x31, 0x39, 0x3A, 0x31, 0x37, 0x00, 0x44, 0x4B, 0x48, 0x32, 0x36, 0x30, 0x30, 0x30, 0x31, 0x33, 0x36, 0x34, 0x43, 0x30, 0x30, 0x30, 0x30, 0x30, 0x35, 0x39, 0x34, 0x39, 0x39, 0x34, 0x39, 0x30, 0x30, 0x30, 0x32, 0x33, 0x36, 0x34, 0x43, 0x30, 0x30, 0x30, 0x30, 0x30, 0x35, 0x39, 0x34, 0x39, 0x39, 0x34, 0x39 };
 	uint16_t recievingBufferLength;
 
 	// ((uint8_t*)&recievingBufferLength)[1] = recievingBuffer[0];
 	// ((uint8_t*)&recievingBufferLength)[0] = recievingBuffer[1];
-	debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__,
-	__LINE__, NULL, "recievingBufferLength: %04X", recievingBufferLength);
+	debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__),
+	__LINE__, NULL, (int8_t *)("recievingBufferLength: %04X"), recievingBufferLength);
 	// ((uint8_t*)&iso8583Message.__byte__array__length__)[1] = recievingBuffer[0];
 	// ((uint8_t*)&iso8583Message.__byte__array__length__)[0] = recievingBuffer[1];
 
 	iso8583Message_unpackLengthFromRecievingBuffer(&iso8583Message, recievingBuffer, sizeof(recievingBuffer));
 	int len2 = iso8583Message.__byte__array__length__ + 2;
-	debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__,
-	__LINE__, NULL, "iso8583Message.__byte__array__length__: %04X", iso8583Message.__byte__array__length__);
-	debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__,
-	__LINE__, NULL, "iso8583Message.__byte__array__total__length__: %04X", iso8583Message.__byte__array__total__length__);
+	debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__),
+	__LINE__, NULL, (int8_t *)("iso8583Message.__byte__array__length__: %04X"), iso8583Message.__byte__array__length__);
+	debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__),
+	__LINE__, NULL, (int8_t *)("iso8583Message.__byte__array__total__length__: %04X"), iso8583Message.__byte__array__total__length__);
 
 	memcpy(iso8583Message.__byte__array__, (recievingBuffer + 2), iso8583Message.__byte__array__length__);
 	int ret2 = iso8583Message_unpack(iso8583Message.__byte__array__, iso8583Message.__byte__array__length__, &transaction);
-	debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __FUNCTION__,
-	__LINE__, NULL, "ret2 is %s", (ret2 >= 0) ? "correct" : "not correct");
+	debug_sendToFileStream(DEBUG_LEVEL_ON_ISO8583_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__),
+	__LINE__, NULL, (int8_t *)("ret2 is %s"), (ret2 >= 0) ? "correct" : "not correct");
 }
 
 void iso8583Message_packTransactionToUint8Array_and_unpackUint8ArrayToTransaction_test() {

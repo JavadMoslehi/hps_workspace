@@ -4,7 +4,7 @@ static const uint8_t* const security_getPinBlockKey() {
     static uint8_t pinBlockKey[16 + 1];
     if (string_is_empty(pinBlockKey)) {
         memset(pinBlockKey, 0, sizeof(pinBlockKey));
-        strncpy(pinBlockKey, "02107A04C8468083", string_length("02107A04C8468083"));
+        strncpy((char *)(pinBlockKey), "02107A04C8468083", string_length((const uint8_t *)("02107A04C8468083")));
     }
     return pinBlockKey;
 }
@@ -12,7 +12,7 @@ static const uint8_t* const security_getMacKey() {
     static uint8_t macKey[32 + 1];
     if (string_is_empty(macKey)) {
         memset(macKey, 0, sizeof(macKey));
-        strncpy(macKey, "DB4DA9AC3DBDA94808D869C803DB59C2", string_length("DB4DA9AC3DBDA94808D869C803DB59C2"));
+        strncpy((char *)(macKey), "DB4DA9AC3DBDA94808D869C803DB59C2", string_length((const uint8_t *)("DB4DA9AC3DBDA94808D869C803DB59C2")));
     }
     return macKey;
 }
@@ -33,33 +33,33 @@ static int hexToInt(char c) {
     }
 }
 bool security_getPinBlock(int8_t* thisPin, size_t thisPinTotalLength, int8_t* track2, size_t track2TotalLength, int8_t track2FieldSeparatorCharacter, uint8_t* inputKeyHexString) {
-    if (string_is_empty(thisPin)) return false;
-    if (string_length(thisPin) <= 0 || string_length(thisPin) > 16) return false;
+    if (string_is_empty((const uint8_t *)(thisPin))) return false;
+    if (string_length((const uint8_t *)(thisPin)) <= 0 || string_length((const uint8_t *)(thisPin)) > 16) return false;
     if ((int64_t)thisPinTotalLength != (16 + 1)) return false;
-    if (string_is_empty(track2)) return false;
-    if (string_length(track2) <= 0 || string_length(track2) > 40) return false;
+    if (string_is_empty((const uint8_t *)(track2))) return false;
+    if (string_length((const uint8_t *)(track2)) <= 0 || string_length((const uint8_t *)(track2)) > 40) return false;
     if ((int64_t)track2TotalLength > (40 + 1)) return false;
     if (track2FieldSeparatorCharacter != 'D' && track2FieldSeparatorCharacter != '=') return false;
 
     int8_t stringOf_F_Characters[16 + 1] = {0};
     memset(stringOf_F_Characters, 'F', 16);
-    stringOf_F_Characters[16 - (strlen(thisPin) + 2)] = '\0';
+    stringOf_F_Characters[16 - (strlen((const char *)(thisPin)) + 2)] = '\0';
 
     int8_t temporaryEncryptedPin1[16 + 1] = {0};
-    sprintf(temporaryEncryptedPin1, "%2.2d%s%s", strlen(thisPin), thisPin, stringOf_F_Characters);
+    sprintf((char *)(temporaryEncryptedPin1), "%2.2zd%s%s", strlen((const char *)(thisPin)), thisPin, stringOf_F_Characters);
 
-    strcpy(thisPin, temporaryEncryptedPin1);
+    strcpy((char *)(thisPin), (const char *)(temporaryEncryptedPin1));
 
     int8_t cardNumber[19 + 1] = {0};
-    strncpy(cardNumber,
-            track2,
+    strncpy((char *)(cardNumber),
+            (const char *)(track2),
             (track2FieldSeparatorCharacter == 'D')
-                ? (strchr(track2, 'D') - (char*)track2)
-                : (strchr(track2, '=') - (char*)track2));
+                ? (strchr((const char *)(track2), 'D') - (char*)track2)
+                : (strchr((const char *)(track2), '=') - (char*)track2));
 
     int8_t panToXor[16 + 1] = {0};
-    strcpy(panToXor, "0000");
-    strncat(panToXor, cardNumber + strlen(cardNumber) - 13, 12);
+    strcpy((char *)(panToXor), "0000");
+    strncat((char *)(panToXor), (const char *)(cardNumber + strlen((const char *)(cardNumber)) - 13), 12);
 
     uint8_t bPan;
     uint8_t bPin;
@@ -77,13 +77,13 @@ bool security_getPinBlock(int8_t* thisPin, size_t thisPinTotalLength, int8_t* tr
     memset(keyHexString, '0', sizeof(keyHexString) - 1);
     size_t inputKeyHexStringLength = string_length(inputKeyHexString);
     if (inputKeyHexStringLength > 0) {
-        strncpy(keyHexString, inputKeyHexString, inputKeyHexStringLength);
+        strncpy((char *)(keyHexString), (const char *)(inputKeyHexString), inputKeyHexStringLength);
     }
     //====================================================================================
     uint8_t key1HexString[16 + 1] = {0};
     uint8_t key2HexString[16 + 1] = {0};
-    strncpy(key1HexString, keyHexString + 0, 16);
-    strncpy(key2HexString, keyHexString + 16, 16);
+    strncpy((char *)(key1HexString), (const char *)(keyHexString + 0), 16);
+    strncpy((char *)(key2HexString), (const char *)(keyHexString + 16), 16);
     des_Encrypte((unsigned char*)thisPin, (unsigned char*)key1HexString);
     des_Decrypte((unsigned char*)thisPin, (unsigned char*)key2HexString);
     des_Encrypte((unsigned char*)thisPin, (unsigned char*)key1HexString);
@@ -111,7 +111,7 @@ char* calculate_pin_block(const char* pin, const char* account_number) {
     }
 
     static char result[17];
-    sprintf(result, "%016X", *((unsigned long long*)pin_block));
+    sprintf(result, "%016llX", (unsigned long long)(*((unsigned long long*)pin_block)));
 
     return result;
 }
@@ -255,7 +255,7 @@ size_t security_getMac(uint8_t outputMac[], size_t outputMacTotalCapacity, uint8
         char leftKey[16 + 1] = {0};
         security_Hex2Asc(result, _Result, sizeof(_Result));
         security_Hex2Asc(leftKey, _LeftMacKey, sizeof(_LeftMacKey));
-        des_Encrypte(result, leftKey);
+        des_Encrypte((unsigned char *)(result), (unsigned char *)(leftKey));
         memset(_Result, 0, sizeof(_Result));
         security_Asc2Hex(_Result, result, strlen(result));
     }
@@ -276,7 +276,7 @@ size_t security_getMac(uint8_t outputMac[], size_t outputMacTotalCapacity, uint8
             char leftKey[16 + 1] = {0};
             security_Hex2Asc(result, _Result, sizeof(_Result));
             security_Hex2Asc(leftKey, _LeftMacKey, sizeof(_LeftMacKey));
-            des_Encrypte(result, leftKey);
+            des_Encrypte((unsigned char *)(result), (unsigned char *)(leftKey));
             memset(_Result, 0, sizeof(_Result));
             security_Asc2Hex(_Result, result, strlen(result));
         }
@@ -297,7 +297,7 @@ size_t security_getMac(uint8_t outputMac[], size_t outputMacTotalCapacity, uint8
         char leftKey[16 + 1] = {0};
         security_Hex2Asc(result, _Result, sizeof(_Result));
         security_Hex2Asc(leftKey, _LeftMacKey, sizeof(_LeftMacKey));
-        des_Encrypte(result, leftKey);
+        des_Encrypte((unsigned char *)(result), (unsigned char *)(leftKey));
         // memset(_Result, 0, sizeof(_Result));
         security_Asc2Hex(_Result, result, strlen(result));
     }
@@ -306,7 +306,7 @@ size_t security_getMac(uint8_t outputMac[], size_t outputMacTotalCapacity, uint8
         char rightKey[16 + 1] = {0};
         security_Hex2Asc(result, _Result, sizeof(_Result));
         security_Hex2Asc(rightKey, _RightMacKey, sizeof(_RightMacKey));
-        des_Decrypte(result, rightKey);
+        des_Decrypte((unsigned char *)(result), (unsigned char *)(rightKey));
         // memset(_Result, 0, sizeof(_Result));
         security_Asc2Hex(_Result, result, strlen(result));
     }
@@ -315,7 +315,7 @@ size_t security_getMac(uint8_t outputMac[], size_t outputMacTotalCapacity, uint8
         char leftKey[16 + 1] = {0};
         security_Hex2Asc(result, _Result, sizeof(_Result));
         security_Hex2Asc(leftKey, _LeftMacKey, sizeof(_LeftMacKey));
-        des_Encrypte(result, leftKey);
+        des_Encrypte((unsigned char *)(result), (unsigned char *)(leftKey));
         // memset(_Result, 0, sizeof(_Result));
         security_Asc2Hex(_Result, result, strlen(result));
     }
@@ -325,37 +325,37 @@ size_t security_getMac(uint8_t outputMac[], size_t outputMacTotalCapacity, uint8
     return outputMacRealLength;
 }
 void security_getMac_test1() {
-    uint8_t* rawDataHexString = "01006038008020C01009165894631565189974310000000004120653071424375894631565189974D04075061537738600030032303030303030313230303031373337393030303030312FF07FB23DF60431001350323630333030303030303636";
+    uint8_t* rawDataHexString = (uint8_t *)("01006038008020C01009165894631565189974310000000004120653071424375894631565189974D04075061537738600030032303030303030313230303031373337393030303030312FF07FB23DF60431001350323630333030303030303636");
     uint8_t rawDataByteArray[500] = {0};
     size_t rawDataByteArrayLength = 0;
     rawDataByteArrayLength = string_convert_hexstring_to_uint8array(rawDataByteArray, ARRAY_LENGTH(rawDataByteArray), rawDataHexString);
-    debug_sendToFileStream(true, __FILE__, __FUNCTION__, __LINE__, NULL, "rawDataHexString: %s, rawDataByteArrayLength: %llu", rawDataHexString, rawDataByteArrayLength);
-    debug_uint8Array_sendToFileStream(true, __FILE__, __FUNCTION__, __LINE__, "rawDataHexString: ", rawDataByteArray, rawDataByteArrayLength, NULL);
+    debug_sendToFileStream(true, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, NULL, (int8_t *)("rawDataHexString: %s, rawDataByteArrayLength: %llu"), rawDataHexString, rawDataByteArrayLength);
+    debug_uint8Array_sendToFileStream(true, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("rawDataHexString: "), (int8_t *)(rawDataByteArray), rawDataByteArrayLength, NULL);
 
-    uint8_t* keyHexString = "1C1C1C1C1C1C1C1C1C1C1C1C1C1C1C1C";
+    uint8_t* keyHexString = (uint8_t *)("1C1C1C1C1C1C1C1C1C1C1C1C1C1C1C1C");
     uint8_t keyByteArray[16] = {0};
     size_t keyByteArrayLength = string_convert_hexstring_to_uint8array(keyByteArray, ARRAY_LENGTH(keyByteArray), keyHexString);
-    debug_sendToFileStream(true, __FILE__, __FUNCTION__, __LINE__, NULL, "keyHexString: %s, keyByteArrayLength: %llu", keyHexString, keyByteArrayLength);
-    debug_uint8Array_sendToFileStream(true, __FILE__, __FUNCTION__, __LINE__, "keyByteArray: ", keyByteArray, keyByteArrayLength, NULL);
+    debug_sendToFileStream(true, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, NULL, (int8_t *)("keyHexString: %s, keyByteArrayLength: %llu"), keyHexString, keyByteArrayLength);
+    debug_uint8Array_sendToFileStream(true, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("keyByteArray: "), (int8_t *)(keyByteArray), keyByteArrayLength, NULL);
     uint8_t mac[8] = {0};
     size_t macLength = security_getMac(mac, ARRAY_LENGTH(mac), rawDataByteArray, rawDataByteArrayLength, keyByteArray, keyByteArrayLength);
-    debug_uint8Array_sendToFileStream(true, __FILE__, __FUNCTION__, __LINE__, "mac: ", mac, macLength, NULL);
+    debug_uint8Array_sendToFileStream(true, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("mac: "), (int8_t *)(mac), macLength, NULL);
 }
 //
 void security_getMac_test2() {
-    uint8_t* rawDataHexString = "01006038008020C01009165894631565189974310000000004120653071424375894631565189974D04075061537738600030032303030303030313230303031373337393030303030312FF07FB23DF60431001350323630333030303030303636";
+    uint8_t* rawDataHexString = (uint8_t *)("01006038008020C01009165894631565189974310000000004120653071424375894631565189974D04075061537738600030032303030303030313230303031373337393030303030312FF07FB23DF60431001350323630333030303030303636");
     uint8_t rawDataByteArray[500] = {0};
     size_t rawDataByteArrayLength = 0;
     rawDataByteArrayLength = string_convert_hexstring_to_uint8array(rawDataByteArray, ARRAY_LENGTH(rawDataByteArray), rawDataHexString);
-    debug_sendToFileStream(true, __FILE__, __FUNCTION__, __LINE__, NULL, "rawDataHexString: %s, rawDataByteArrayLength: %llu", rawDataHexString, rawDataByteArrayLength);
-    debug_uint8Array_sendToFileStream(true, __FILE__, __FUNCTION__, __LINE__, "rawDataHexString: ", rawDataByteArray, rawDataByteArrayLength, NULL);
+    debug_sendToFileStream(true, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, NULL, (int8_t *)("rawDataHexString: %s, rawDataByteArrayLength: %llu"), rawDataHexString, rawDataByteArrayLength);
+    debug_uint8Array_sendToFileStream(true, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("rawDataHexString: "), (int8_t *)(rawDataByteArray), rawDataByteArrayLength, NULL);
 
-    uint8_t* keyHexString = "1E1E1E1E1E1E1E1E2D2D2D2D2D2D2D2D";
+    uint8_t* keyHexString = (uint8_t *)("1E1E1E1E1E1E1E1E2D2D2D2D2D2D2D2D");
     uint8_t keyByteArray[16] = {0};
     size_t keyByteArrayLength = string_convert_hexstring_to_uint8array(keyByteArray, ARRAY_LENGTH(keyByteArray), keyHexString);
-    debug_sendToFileStream(true, __FILE__, __FUNCTION__, __LINE__, NULL, "keyHexString: %s, keyByteArrayLength: %llu", keyHexString, keyByteArrayLength);
-    debug_uint8Array_sendToFileStream(true, __FILE__, __FUNCTION__, __LINE__, "keyByteArray: ", keyByteArray, keyByteArrayLength, NULL);
+    debug_sendToFileStream(true, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, NULL, (int8_t *)("keyHexString: %s, keyByteArrayLength: %llu"), keyHexString, keyByteArrayLength);
+    debug_uint8Array_sendToFileStream(true, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("keyByteArray: "), (int8_t *)(keyByteArray), keyByteArrayLength, NULL);
     uint8_t mac[8] = {0};
     size_t macLength = security_getMac(mac, ARRAY_LENGTH(mac), rawDataByteArray, rawDataByteArrayLength, keyByteArray, keyByteArrayLength);
-    debug_uint8Array_sendToFileStream(true, __FILE__, __FUNCTION__, __LINE__, "mac: ", mac, macLength, NULL);
+    debug_uint8Array_sendToFileStream(true, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, (int8_t *)("mac: "), (int8_t *)(mac), macLength, NULL);
 }

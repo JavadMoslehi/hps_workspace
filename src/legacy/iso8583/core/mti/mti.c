@@ -46,7 +46,7 @@ static bool mti_binary_unpack(mti_t *mti, const uint8_t *data, size_t len,size_t
 	mti->digits[2] = byte_get_left_nibble(data[1]);
 	mti->digits[3] = byte_get_right_nibble(data[1]);
 	*consumed = 2;
-	debug_conditional_uint8array_send("mti:", mti->digits, 4);
+	debug_conditional_uint8array_send("mti:", (int8_t *)(mti->digits), 4);
 	return true;
 }
 static bool mti_ascii_unpack(mti_t *mti, const uint8_t *data, size_t len,size_t *consumed) {
@@ -58,7 +58,7 @@ static bool mti_ascii_unpack(mti_t *mti, const uint8_t *data, size_t len,size_t 
 	debug_conditional_send("");
 	memcpy(mti->digits, data, 4);
 	*consumed = 4;
-	debug_conditional_uint8array_send("mti:", mti->digits, *consumed);
+	debug_conditional_uint8array_send("mti:", (int8_t *)(mti->digits), *consumed);
 	return true;
 }
 bool mti_unpack(mti_t *mti, const uint8_t *data, size_t len,size_t *consumed) {
@@ -82,7 +82,7 @@ void mti_clear(mti_t *mti) {
 
 }
 void mti_print(int8_t* thisFile,int8_t* thisFunction, size_t thisLine, int8_t* title, mti_t *mti) {
-	debug_uint8Array_sendToFileStream(true,thisFile,thisFunction,thisLine,title,mti->digits,sizeof(mti->digits) , NULL);
+	debug_uint8Array_sendToFileStream(true,thisFile,thisFunction,thisLine,title,(int8_t *)(mti->digits),sizeof(mti->digits) , NULL);
 
 
 }

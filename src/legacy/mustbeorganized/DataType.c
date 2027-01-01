@@ -234,7 +234,7 @@ int charArray_convertToHexString(char *outputHexString, char inputArray[], int i
 int unsignedCharArray_convertToHexString(unsigned char *outputHexString, unsigned char inputArray[], int inputArrayLength) {
     int i;
     for (i = 0; i < inputArrayLength; i++) {
-        sprintf(outputHexString + (i * 2), "%02hhX", inputArray[i]);
+        sprintf((char *)(outputHexString + (i * 2)), "%02hhX", inputArray[i]);
     }
     outputHexString[i * 2] = '\0';
     return (i * 2);
@@ -243,9 +243,9 @@ int unsignedCharArray_convertToCharacterString(unsigned char *outputCharString, 
     int i;
     for (i = 0; i < inputArrayLength; i++) {
         if (inputArray[i] == 0) {
-            sprintf(outputCharString + (i), "%c", '0');
+            sprintf((char *)(outputCharString + (i)), "%c", '0');
         } else {
-            sprintf(outputCharString + (i), "%c", (unsigned char)inputArray[i]);
+            sprintf((char *)(outputCharString + (i)), "%c", (unsigned char)inputArray[i]);
         }
     }
     outputCharString[i] = '\0';
@@ -266,7 +266,7 @@ int charArray_convertToCharacterString(char *outputCharString, char inputArray[]
 void demo_unsignedCharArray_convertToString(unsigned char inputArray[], int inputArrayLength) {
     ////unsignedCharArray_writeAsHexadecimal(stdout, inputArray, inputArrayLength);
     unsigned char *string;
-    string = (char *)malloc((sizeof(unsigned char) * inputArrayLength * 2) + 1);
+    string = (unsigned char *)((char *)malloc((sizeof(unsigned char) * inputArrayLength * 2) + 1));
 
     if (string == NULL) {
         return;
@@ -281,7 +281,7 @@ void demo_unsignedCharArray_convertToString(unsigned char inputArray[], int inpu
         fprintf(stdout, "Unsigned char string: %s\n", string);
 
         memset(string, 0, ((sizeof(unsigned char) * inputArrayLength * 2) + 1));
-        charArray_convertToCharacterString(string, inputArray, inputArrayLength);
+        charArray_convertToCharacterString((char *)(string), (char *)(inputArray), inputArrayLength);
         fprintf(stdout, "Char string: %s\n", string);
     }
     free(string);
@@ -304,7 +304,7 @@ char unsignedChar_convertToHexString(unsigned char *outputHexString, unsigned ch
     if (0 > inputCharacter || inputCharacter > UCHAR_MAX) {
         return -1;
     }
-    sprintf(outputHexString, "%02hhX", inputCharacter);
+    sprintf((char *)(outputHexString), "%02hhX", inputCharacter);
     outputHexString[1 * 2] = '\0';
     return 0;
 }
@@ -324,7 +324,7 @@ char unsignedChar_convertToDecimalString(unsigned char *outputDecimalString, uns
     if (0 > inputCharacter || inputCharacter > UCHAR_MAX) {
         return -1;
     }
-    sprintf(outputDecimalString, "%hhu", inputCharacter);  // sprintf(outputDecimalString, "%03hhu", inputCharacter);
+    sprintf((char *)(outputDecimalString), "%hhu", inputCharacter);  // sprintf(outputDecimalString, "%03hhu", inputCharacter);
     return 0;
 }
 char char_convertToOctalString(char *outputOctalString, char inputCharacter) {
@@ -343,7 +343,7 @@ char unsignedChar_convertToOctalString(unsigned char *outputOctalString, unsigne
     if (0 > inputCharacter || inputCharacter > UCHAR_MAX) {
         return -1;
     }
-    sprintf(outputOctalString, "%hho", inputCharacter);  // sprintf(outputOctalString, "%03hho", inputCharacter);
+    sprintf((char *)(outputOctalString), "%hho", inputCharacter);  // sprintf(outputOctalString, "%03hho", inputCharacter);
     return 0;
 }
 char char_convertToCharacterString(char *outputCharacterString, char inputCharacter) {
@@ -361,7 +361,7 @@ char unsignedChar_convertToCharacterString(unsigned char *outputCharacterString,
     if (0 > inputCharacter || inputCharacter > UCHAR_MAX) {
         return -1;
     }
-    sprintf(outputCharacterString, "%C", inputCharacter);
+    sprintf((char *)(outputCharacterString), "%C", inputCharacter);
     outputCharacterString[1] = '\0';
     return 0;
 }
@@ -389,19 +389,19 @@ void demo_unsignedChar_convertToString(unsigned char input) {
     char stringOfCharacterVariable[100 + 1];
     {
         memset(stringOfCharacterVariable, 0, sizeof(stringOfCharacterVariable));
-        unsignedChar_convertToHexString(stringOfCharacterVariable, input);
+        unsignedChar_convertToHexString((unsigned char *)(stringOfCharacterVariable), input);
         fprintf(stdout, "Hex string of %d: %s\n", input, stringOfCharacterVariable);
 
         memset(stringOfCharacterVariable, 0, sizeof(stringOfCharacterVariable));
-        unsignedChar_convertToDecimalString(stringOfCharacterVariable, input);
+        unsignedChar_convertToDecimalString((unsigned char *)(stringOfCharacterVariable), input);
         fprintf(stdout, "Decimal string of %d: %s\n", input, stringOfCharacterVariable);
 
         memset(stringOfCharacterVariable, 0, sizeof(stringOfCharacterVariable));
-        unsignedChar_convertToCharacterString(stringOfCharacterVariable, input);
+        unsignedChar_convertToCharacterString((unsigned char *)(stringOfCharacterVariable), input);
         fprintf(stdout, "Char string of %c: %s\n", input, stringOfCharacterVariable);
 
         memset(stringOfCharacterVariable, 0, sizeof(stringOfCharacterVariable));
-        unsignedChar_convertToOctalString(stringOfCharacterVariable, input);
+        unsignedChar_convertToOctalString((unsigned char *)(stringOfCharacterVariable), input);
         fprintf(stdout, "Octal string of %d: %s\n", input, stringOfCharacterVariable);
     }
 }
@@ -429,10 +429,10 @@ char unsignedShort_convertToHexString(unsigned char *outputHexString, unsigned s
     }
     switch (sizeof(inputShort)) {
         case 2:
-            sprintf(outputHexString, "%04hX", inputShort);
+            sprintf((char *)(outputHexString), "%04hX", inputShort);
             break;
         case 4:
-            sprintf(outputHexString, "%08hX", inputShort);
+            sprintf((char *)(outputHexString), "%08hX", inputShort);
             break;
     }
     return 0;
@@ -462,11 +462,11 @@ char unsignedShort_convertToDecimalString(unsigned char *outputDecimalString, un
     }
     switch (sizeof(inputShort)) {
         case 2:
-            sprintf(outputDecimalString, "%hu", inputShort);  // sprintf(outputDecimalString, "%05hu", inputShort);
+            sprintf((char *)(outputDecimalString), "%hu", inputShort);  // sprintf(outputDecimalString, "%05hu", inputShort);
             break;
 
         case 4:
-            sprintf(outputDecimalString, "%hu", inputShort);  // sprintf(outputDecimalString, "%010hu", inputShort);
+            sprintf((char *)(outputDecimalString), "%hu", inputShort);  // sprintf(outputDecimalString, "%010hu", inputShort);
             break;
     }
     return 0;
@@ -512,11 +512,11 @@ char unsignedShort_convertToOctalString(unsigned char *outputOctalString, unsign
     }
     switch (sizeof(inputShort)) {
         case 2:
-            sprintf(outputOctalString, "%ho", inputShort);  // sprintf(outputOctalString, "%06ho", inputShort);
+            sprintf((char *)(outputOctalString), "%ho", inputShort);  // sprintf(outputOctalString, "%06ho", inputShort);
             break;
 
         case 4:
-            sprintf(outputOctalString, "%ho", inputShort);  // sprintf(outputOctalString, "%012ho", inputShort);
+            sprintf((char *)(outputOctalString), "%ho", inputShort);  // sprintf(outputOctalString, "%012ho", inputShort);
             break;
     }
     return 0;
@@ -525,15 +525,15 @@ void demo_unsignedShort_convertToString(unsigned short input) {
     char stringOfShortVariable[100 + 1] = {0};
     {
         memset(stringOfShortVariable, 0, sizeof(stringOfShortVariable));
-        unsignedShort_convertToHexString(stringOfShortVariable, input);
+        unsignedShort_convertToHexString((unsigned char *)(stringOfShortVariable), input);
         fprintf(stdout, "Hex string of %hhi: %s\n", input, stringOfShortVariable);
 
         memset(stringOfShortVariable, 0, sizeof(stringOfShortVariable));
-        unsignedShort_convertToDecimalString(stringOfShortVariable, input);
+        unsignedShort_convertToDecimalString((unsigned char *)(stringOfShortVariable), input);
         fprintf(stdout, "Decimal string of %hhi: %s\n", input, stringOfShortVariable);
 
         memset(stringOfShortVariable, 0, sizeof(stringOfShortVariable));
-        unsignedShort_convertToOctalString(stringOfShortVariable, input);
+        unsignedShort_convertToOctalString((unsigned char *)(stringOfShortVariable), input);
         fprintf(stdout, "Octal string of %hhi: %s\n", input, stringOfShortVariable);
     }
 }
@@ -561,10 +561,10 @@ char unsignedInt_convertToHexString(unsigned char *outputHexString, unsigned int
     }
     switch (sizeof(inputInteger)) {
         case 2:
-            sprintf(outputHexString, "%04X", inputInteger);
+            sprintf((char *)(outputHexString), "%04X", inputInteger);
             break;
         case 4:
-            sprintf(outputHexString, "%08X", inputInteger);
+            sprintf((char *)(outputHexString), "%08X", inputInteger);
             break;
     }
     return 0;
@@ -594,11 +594,11 @@ char unsignedInt_convertToDecimalString(unsigned char *outputDecimalString, unsi
     }
     switch (sizeof(inputInteger)) {
         case 2:
-            sprintf(outputDecimalString, "%u", inputInteger);  // sprintf(outputDecimalString, "%05u", inputInteger);
+            sprintf((char *)(outputDecimalString), "%u", inputInteger);  // sprintf(outputDecimalString, "%05u", inputInteger);
             break;
 
         case 4:
-            sprintf(outputDecimalString, "%u", inputInteger);  // sprintf(outputDecimalString, "%010u", inputInteger);
+            sprintf((char *)(outputDecimalString), "%u", inputInteger);  // sprintf(outputDecimalString, "%010u", inputInteger);
             break;
     }
     return 0;
@@ -644,11 +644,11 @@ char unsignedInt_convertToOctalString(unsigned char *outputOctalString, unsigned
     }
     switch (sizeof(inputInteger)) {
         case 2:
-            sprintf(outputOctalString, "%o", inputInteger);  // sprintf(outputOctalString, "%05o", inputInteger);
+            sprintf((char *)(outputOctalString), "%o", inputInteger);  // sprintf(outputOctalString, "%05o", inputInteger);
             break;
 
         case 4:
-            sprintf(outputOctalString, "%o", inputInteger);  // sprintf(outputOctalString, "%010o", inputInteger);
+            sprintf((char *)(outputOctalString), "%o", inputInteger);  // sprintf(outputOctalString, "%010o", inputInteger);
             break;
     }
     return 0;
@@ -657,15 +657,15 @@ void demo_unsignedInt_convertToString(unsigned int inputVariable) {
     char stringOfIntVariable[100 + 1] = {0};
     {
         memset(stringOfIntVariable, 0, sizeof(stringOfIntVariable));
-        unsignedInt_convertToHexString(stringOfIntVariable, inputVariable);
+        unsignedInt_convertToHexString((unsigned char *)(stringOfIntVariable), inputVariable);
         fprintf(stdout, "Hex string of 0x%X: %s\n", inputVariable, stringOfIntVariable);
 
         memset(stringOfIntVariable, 0, sizeof(stringOfIntVariable));
-        unsignedInt_convertToDecimalString(stringOfIntVariable, inputVariable);
+        unsignedInt_convertToDecimalString((unsigned char *)(stringOfIntVariable), inputVariable);
         fprintf(stdout, "Decimal string of %d: %s\n", inputVariable, stringOfIntVariable);
 
         memset(stringOfIntVariable, 0, sizeof(stringOfIntVariable));
-        unsignedInt_convertToOctalString(stringOfIntVariable, inputVariable);
+        unsignedInt_convertToOctalString((unsigned char *)(stringOfIntVariable), inputVariable);
         fprintf(stdout, "Octal string of %d: %s\n", inputVariable, stringOfIntVariable);
     }
 }
@@ -678,10 +678,10 @@ char long_convertToHexString(char *outputHexString, long inputLong) {
     }
     switch (sizeof(inputLong)) {
         case 4:
-            sprintf(outputHexString, "%08X", inputLong);
+            sprintf(outputHexString, "%08llX", (unsigned long long)(inputLong));
             break;
         case 8:
-            sprintf(outputHexString, "%016X", inputLong);
+            sprintf(outputHexString, "%016llX", (unsigned long long)(inputLong));
             break;
     }
     return 0;
@@ -693,10 +693,10 @@ char unsignedLong_convertToHexString(unsigned char *outputHexString, unsigned lo
     }
     switch (sizeof(inputLong)) {
         case 4:
-            sprintf(outputHexString, "%08X", inputLong);
+            sprintf((char *)(outputHexString), "%08llX", (unsigned long long)(inputLong));
             break;
         case 8:
-            sprintf(outputHexString, "%016X", inputLong);
+            sprintf((char *)(outputHexString), "%016llX", (unsigned long long)(inputLong));
             break;
     }
     return 0;
@@ -726,11 +726,11 @@ char unsignedLong_convertToDecimalString(unsigned char *outputDecimalString, uns
     }
     switch (sizeof(inputLong)) {
         case 4:
-            sprintf(outputDecimalString, "%lu", inputLong);  // sprintf(outputDecimalString, "%10lu", inputLong);
+            sprintf((char *)(outputDecimalString), "%lu", inputLong);  // sprintf(outputDecimalString, "%10lu", inputLong);
             break;
 
         case 8:
-            sprintf(outputDecimalString, "%lu", inputLong);  // sprintf(outputDecimalString, "%20lu", inputLong);
+            sprintf((char *)(outputDecimalString), "%lu", inputLong);  // sprintf(outputDecimalString, "%20lu", inputLong);
             break;
     }
     return 0;
@@ -760,11 +760,11 @@ char unsignedLong_convertToOctalString(unsigned char *outputOctalString, unsigne
     }
     switch (sizeof(inputUnsignedLong)) {
         case 4:
-            sprintf(outputOctalString, "%lo", inputUnsignedLong);  // sprintf(outputOctalString, "%011o", inputUnsignedLong);
+            sprintf((char *)(outputOctalString), "%lo", inputUnsignedLong);  // sprintf(outputOctalString, "%011o", inputUnsignedLong);
             break;
 
         case 8:
-            sprintf(outputOctalString, "%lo", inputUnsignedLong);  // sprintf(outputOctalString, "%022o", inputUnsignedLong);
+            sprintf((char *)(outputOctalString), "%lo", inputUnsignedLong);  // sprintf(outputOctalString, "%022o", inputUnsignedLong);
             break;
     }
     return 0;
@@ -774,31 +774,31 @@ void test_long_convertToString(long input) {
     {
         memset(stringOfLongVariable, 0, sizeof(stringOfLongVariable));
         long_convertToHexString(stringOfLongVariable, input);
-        fprintf(stdout, "Hex string of 0x%X: %s\n", input, stringOfLongVariable);
+        fprintf(stdout, "Hex string of 0x%llX: %s\n", (unsigned long long)(input), stringOfLongVariable);
 
         memset(stringOfLongVariable, 0, sizeof(stringOfLongVariable));
         long_convertToDecimalString(stringOfLongVariable, input);
-        fprintf(stdout, "Decimal string of %d: %s\n", input, stringOfLongVariable);
+        fprintf(stdout, "Decimal string of %lld: %s\n", (long long)(input), stringOfLongVariable);
 
         memset(stringOfLongVariable, 0, sizeof(stringOfLongVariable));
         long_convertToOctalString(stringOfLongVariable, input);
-        fprintf(stdout, "Octal string of %d: %s\n", input, stringOfLongVariable);
+        fprintf(stdout, "Octal string of %lld: %s\n", (long long)(input), stringOfLongVariable);
     }
 }
 void test_unsignedLong_convertToString(long input) {
     char stringOfLongVariable[100 + 1] = {0};
     {
         memset(stringOfLongVariable, 0, sizeof(stringOfLongVariable));
-        unsignedLong_convertToHexString(stringOfLongVariable, input);
-        fprintf(stdout, "Hex string of 0x%X: %s\n", input, stringOfLongVariable);
+        unsignedLong_convertToHexString((unsigned char *)(stringOfLongVariable), input);
+        fprintf(stdout, "Hex string of 0x%llX: %s\n", (unsigned long long)(input), stringOfLongVariable);
 
         memset(stringOfLongVariable, 0, sizeof(stringOfLongVariable));
-        unsignedLong_convertToDecimalString(stringOfLongVariable, input);
-        fprintf(stdout, "Decimal string of %d: %s\n", input, stringOfLongVariable);
+        unsignedLong_convertToDecimalString((unsigned char *)(stringOfLongVariable), input);
+        fprintf(stdout, "Decimal string of %lld: %s\n", (long long)(input), stringOfLongVariable);
 
         memset(stringOfLongVariable, 0, sizeof(stringOfLongVariable));
-        unsignedLong_convertToOctalString(stringOfLongVariable, input);
-        fprintf(stdout, "Octal string of %d: %s\n", input, stringOfLongVariable);
+        unsignedLong_convertToOctalString((unsigned char *)(stringOfLongVariable), input);
+        fprintf(stdout, "Octal string of %lld: %s\n", (long long)(input), stringOfLongVariable);
     }
 }
 //=====================================================================================================
@@ -826,10 +826,10 @@ char unsignedLongLong_convertToHexString(unsigned char *outputHexString, unsigne
 
     switch (sizeof(inputLongLong)) {
         case 8:
-            sprintf(outputHexString, "%016llX", inputLongLong);
+            sprintf((char *)(outputHexString), "%016llX", inputLongLong);
             break;
         case 10:
-            sprintf(outputHexString, "%020llX", inputLongLong);
+            sprintf((char *)(outputHexString), "%020llX", inputLongLong);
             break;
     }
     return 0;
@@ -859,11 +859,11 @@ char unsignedLongLong_convertToDecimalString(unsigned char *outputDecimalString,
     }
     switch (sizeof(inputLongLong)) {
         case 8:
-            sprintf(outputDecimalString, "%llu", inputLongLong);  // sprintf(outputDecimalString, "%20llu", inputLongLong);
+            sprintf((char *)(outputDecimalString), "%llu", inputLongLong);  // sprintf(outputDecimalString, "%20llu", inputLongLong);
             break;
 
         case 10:
-            sprintf(outputDecimalString, "%llu", inputLongLong);  // sprintf(outputDecimalString, "%24llu", inputLongLong);
+            sprintf((char *)(outputDecimalString), "%llu", inputLongLong);  // sprintf(outputDecimalString, "%24llu", inputLongLong);
             break;
     }
     return 0;
@@ -893,11 +893,11 @@ char unsignedLongLong_convertToOctalString(unsigned char *outputOctalString, uns
     }
     switch (sizeof(inputUnsignedLongLong)) {
         case 8:
-            sprintf(outputOctalString, "%llo", inputUnsignedLongLong);  // sprintf(outputOctalString, "%022llo", inputUnsignedLongLong);
+            sprintf((char *)(outputOctalString), "%llo", inputUnsignedLongLong);  // sprintf(outputOctalString, "%022llo", inputUnsignedLongLong);
             break;
 
         case 10:
-            sprintf(outputOctalString, "%llo", inputUnsignedLongLong);  // sprintf(outputOctalString, "%026llo", inputUnsignedLongLong);
+            sprintf((char *)(outputOctalString), "%llo", inputUnsignedLongLong);  // sprintf(outputOctalString, "%026llo", inputUnsignedLongLong);
             break;
     }
     return 0;
@@ -926,15 +926,15 @@ void test_unsignedLongLong_convertToString(long long input) {
         // unsigned long long longLongVariable2 = 0x1234567812345678;
 
         memset(stringOfLongLongVariable, 0, sizeof(stringOfLongLongVariable));
-        unsignedLongLong_convertToHexString(stringOfLongLongVariable, input);
+        unsignedLongLong_convertToHexString((unsigned char *)(stringOfLongLongVariable), input);
         fprintf(stdout, "Hex string of %llu: %s\n", input, stringOfLongLongVariable);
 
         memset(stringOfLongLongVariable, 0, sizeof(stringOfLongLongVariable));
-        unsignedLongLong_convertToDecimalString(stringOfLongLongVariable, input);
+        unsignedLongLong_convertToDecimalString((unsigned char *)(stringOfLongLongVariable), input);
         fprintf(stdout, "Decimal string of %llu: %s\n", input, stringOfLongLongVariable);
 
         memset(stringOfLongLongVariable, 0, sizeof(stringOfLongLongVariable));
-        unsignedLongLong_convertToOctalString(stringOfLongLongVariable, input);
+        unsignedLongLong_convertToOctalString((unsigned char *)(stringOfLongLongVariable), input);
         fprintf(stdout, "Octal string of %llu: %s\n", input, stringOfLongLongVariable);
     }
 }
@@ -2391,7 +2391,7 @@ void test_type_convertToArray() {
         fprintf(stdout, "input: %llX\n", input);
         unsigned char outputArray[sizeof(input) / sizeof(char)] = {0};
         int outputArrayLength = 0;
-        longLong_convertToCharArray(outputArray, &outputArrayLength, input);
+        longLong_convertToCharArray((char *)(outputArray), &outputArrayLength, input);
 //        charArray_writeAsHexadecimal(stdout, outputArray, outputArrayLength);
     }
     {
@@ -2399,7 +2399,7 @@ void test_type_convertToArray() {
         fprintf(stdout, "input: %lX\n", input);
         unsigned char outputArray[sizeof(input) / sizeof(char)] = {0};
         int outputArrayLength = 0;
-        long_convertToCharArray(outputArray, &outputArrayLength, input);
+        long_convertToCharArray((char *)(outputArray), &outputArrayLength, input);
 //        charArray_writeAsHexadecimal(stdout, outputArray, outputArrayLength);
     }
     {
@@ -2407,7 +2407,7 @@ void test_type_convertToArray() {
         fprintf(stdout, "input: %X\n", input);
         unsigned char outputArray[sizeof(input) / sizeof(char)] = {0};
         int outputArrayLength = 0;
-        int_convertToCharArray(outputArray, &outputArrayLength, input);
+        int_convertToCharArray((char *)(outputArray), &outputArrayLength, input);
 //        charArray_writeAsHexadecimal(stdout, outputArray, outputArrayLength);
     }
     {
@@ -2415,7 +2415,7 @@ void test_type_convertToArray() {
         fprintf(stdout, "input: %hX\n", input);
         unsigned char outputArray[sizeof(input) / sizeof(char)] = {0};
         int outputArrayLength = 0;
-        short_convertToCharArray(outputArray, &outputArrayLength, input);
+        short_convertToCharArray((char *)(outputArray), &outputArrayLength, input);
 //        charArray_writeAsHexadecimal(stdout, outputArray, outputArrayLength);
     }
     {
@@ -2423,7 +2423,7 @@ void test_type_convertToArray() {
         fprintf(stdout, "input: %hhX\n", input);
         unsigned char outputArray[sizeof(input) / sizeof(char)] = {0};
         int outputArrayLength = 0;
-        char_convertToCharArray(outputArray, &outputArrayLength, input);
+        char_convertToCharArray((char *)(outputArray), &outputArrayLength, input);
 //        charArray_writeAsHexadecimal(stdout, outputArray, outputArrayLength);
     }
     fprintf(stdout, "=======================================\n");
@@ -2573,7 +2573,7 @@ void test_type_convertToArray() {
         fprintf(stdout, "input: %lX\n", input);
         long outputArray[sizeof(input) / sizeof(long)] = {0};
         int outputArrayLength = 0;
-        long_convertToLongArray(outputArray, &outputArrayLength, input);
+        long_convertToLongArray((unsigned long *)(outputArray), &outputArrayLength, input);
         //longArray_writeAsHexadecimal(stdout, outputArray, outputArrayLength);
     }
     fprintf(stdout, "=======================================\n");
@@ -3173,14 +3173,14 @@ void demo_types() {
     // printf("%Lg\n", LDBL_MIN);
     // printf("%Lg\n", LDBL_MAX);
 
-    printf("sizeof(123l): %d\n", sizeof(123l));
-    printf("sizeof(123L): %d\n", sizeof(123L));
+    printf("sizeof(123l): %zu\n", sizeof(123l));
+    printf("sizeof(123L): %zu\n", sizeof(123L));
     // printf("sizeof(123i): %d\n", sizeof(123i));
     // printf("sizeof(123I): %d\n", sizeof(123I));
-    printf("sizeof(123u): %d\n", sizeof(123u));
-    printf("sizeof(123U): %d\n", sizeof(123U));
-    printf("sizeof(123ll): %d\n", sizeof(123ll));
-    printf("sizeof(123LL): %d\n", sizeof(123LL));
+    printf("sizeof(123u): %zu\n", sizeof(123u));
+    printf("sizeof(123U): %zu\n", sizeof(123U));
+    printf("sizeof(123ll): %zu\n", sizeof(123ll));
+    printf("sizeof(123LL): %zu\n", sizeof(123LL));
 
     char str[] = "Hello World";
     printf("%s\n", str);
@@ -3192,18 +3192,18 @@ void demo_types() {
     char string[500] = {0};
     sprintf(string, "%20s", str);
     fprintf(stdout, "%s\n", string);
-    fprintf(stdout, "%d\n", strlen(string));
+    fprintf(stdout, "%zu\n", strlen(string));
     sprintf(string, "%-20s", str);
     fprintf(stdout, "%s\n", string);
-    fprintf(stdout, "%d\n", strlen(string));
+    fprintf(stdout, "%zu\n", strlen(string));
 
     sprintf(string, "%-20.5s", str);
     fprintf(stdout, "%s\n", string);
-    fprintf(stdout, "%d\n", strlen(string));
+    fprintf(stdout, "%zu\n", strlen(string));
 
     sprintf(string, "%20.5s", str);
     fprintf(stdout, "%s\n", string);
-    fprintf(stdout, "%d\n", strlen(string));
+    fprintf(stdout, "%zu\n", strlen(string));
 }
 //=================================================================================================================================
 int char_swap(char *input1, char *input2) {
@@ -3578,10 +3578,10 @@ void demo_int_generateRandomNumber() {
             fprintf(stdout, "larger than > %d,\t", ceil);
         }
         fprintf(stdout, "randomnumber: %u,\t", randomNumber);
-        unsignedInt_convertToHexString(stringOfInteger, randomNumber);
+        unsignedInt_convertToHexString((unsigned char *)(stringOfInteger), randomNumber);
         fprintf(stdout, "stringOfInteger: %s\n", stringOfInteger);
 
-        unsignedInt_convertToUnsignedCharArray(output, &outputLength, randomNumber);
+        unsignedInt_convertToUnsignedCharArray((unsigned char *)(output), &outputLength, randomNumber);
         ////unsignedCharArray_writeAsHexadecimal(stdout, output, outputLength);
     }
 }

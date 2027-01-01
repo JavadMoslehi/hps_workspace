@@ -250,13 +250,13 @@ void name##_toupper(name##_t* s)                                                
 /* --- slice (returns new string) --- */                                                     \
 name##_t name##_slice(const name##_t* s, size_t start, size_t length)                       \
 {                                                                                            \
-    name##_t out; out.len=0; out.text[0]='\\0';                                              \
+    name##_t out; out.len=0; out.text[0]='\0';                                              \
     if(start>=s->len) return out;                                                            \
     size_t maxlen = s->len - start;                                                          \
     if(length > maxlen) length = maxlen;                                                     \
     if(length > cap) length = cap;                                                           \
     memcpy(out.text, s->text+start, length);                                                 \
-    out.text[length]='\\0';                                                                  \
+    out.text[length]='\0';                                                                  \
     out.len = length;                                                                        \
     return out;                                                                              \
 }                                                                                            \

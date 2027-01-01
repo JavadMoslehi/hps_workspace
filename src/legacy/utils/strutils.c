@@ -710,7 +710,7 @@ size_t string_to_uint8array(uint8_t outputUint8Array[],size_t  outputUint8ArrayT
         return 0;
 
     /* اگر hexMode روشن باشد و ورودی رشته‌ی hex معتبر باشد */
-    if (hexMode && string_is_hex(inputString)) {
+    if (hexMode && string_is_hex((const int8_t *)(inputString))) {
         return string_convert_hexstring_to_uint8array(outputUint8Array,outputUint8ArrayTotalCapacity,inputString);
     }
 
@@ -1373,7 +1373,7 @@ uint8_t* string_append_hexarray_compact(uint8_t *output,size_t capacity, const u
     for (i = 0; i < hexarray_length; i++) {
         uint8_t buf[2+1] = {0};
         byte_to_hex(hexarray[i], buf);
-        string_append_formatted(output, capacity, "%s", buf);
+        string_append_formatted(output, capacity, (const uint8_t *)("%s"), buf);
     }
     return output;
 }
@@ -1385,7 +1385,7 @@ uint8_t* string_append_hexarray_spaced(uint8_t *output, size_t capacity, const u
         if (i > 0){
         	string_append_formatted(output, capacity, " ");
         }
-        string_append_formatted(output, capacity, "%s", buf);
+        string_append_formatted(output, capacity, (const uint8_t *)("%s"), buf);
     }
     return output;
 }
@@ -1397,7 +1397,7 @@ uint8_t* string_append_hexarray_prefixed( uint8_t *output, size_t capacity, cons
         if (i > 0){
         	string_append_formatted(output, capacity, ",");
         }
-        string_append_formatted(output, capacity, "0x%s", buf);
+        string_append_formatted(output, capacity, (const uint8_t *)("0x%s"), buf);
     }
     return output;
 }
@@ -1414,7 +1414,7 @@ uint8_t* string_append_binary(uint8_t *output,size_t capacity, const uint8_t dat
     size_t i;
     for ( i = 0; i < length; i++) {
         byte_to_binary(data[i], tmp);
-        string_append_formatted(output, capacity, "%s", tmp);
+        string_append_formatted(output, capacity, (const uint8_t *)("%s"), tmp);
     }
     return output;
 }
@@ -1424,8 +1424,8 @@ uint8_t* string_append_binary_grouped(uint8_t *output,size_t capacity, const uin
     for (i = 0; i < length; i++) {
         byte_to_binary(data[i], tmp);
         if (i > 0)
-            string_append_formatted(output, capacity, " ");
-        string_append_formatted(output, capacity, "%s", tmp);
+            string_append_formatted(output, capacity, (const uint8_t *)(" "));
+        string_append_formatted(output, capacity, (const uint8_t *)("%s"), tmp);
     }
     return output;
 }
@@ -1433,21 +1433,21 @@ uint8_t* string_append_uint8array_csv(uint8_t *output,size_t   capacity,const ui
 	size_t i;
     for (i = 0; i < length; i++) {
         if (i > 0)
-            string_append_formatted(output, capacity, ",");
-        string_append_formatted(output, capacity, "%u", data[i]);
+            string_append_formatted(output, capacity, (const uint8_t *)(","));
+        string_append_formatted(output, capacity, (const uint8_t *)("%u"), data[i]);
     }
     return output;
 }
 uint8_t* string_append_uint8array_brackets(uint8_t *output,size_t   capacity, const uint8_t data[], size_t length) {
-    string_append_formatted(output, capacity, "[");
+    string_append_formatted(output, capacity, (const uint8_t *)("["));
     size_t i;
     for ( i = 0; i < length; i++) {
         if (i > 0)
-            string_append_formatted(output, capacity, ", ");
-        string_append_formatted(output, capacity, "%u", data[i]);
+            string_append_formatted(output, capacity, (const uint8_t *)(", "));
+        string_append_formatted(output, capacity, (const uint8_t *)("%u"), data[i]);
     }
 
-    string_append_formatted(output, capacity, "]");
+    string_append_formatted(output, capacity, (const uint8_t *)("]"));
     return output;
 }
 uint8_t* string_append_smart(uint8_t *output,size_t capacity,const uint8_t *ellipsis,const uint8_t *fmt, ...){
@@ -1472,7 +1472,7 @@ uint8_t* string_append_smart(uint8_t *output,size_t capacity,const uint8_t *elli
 
     /* اگر جا داریم، کامل می‌نویسیم */
     if ((size_t)w < available) {
-        string_append_formatted(output, capacity, "%s", buffer);
+        string_append_formatted(output, capacity, (const uint8_t *)("%s"), buffer);
         return output;
     }
 
@@ -1497,22 +1497,22 @@ uint8_t* string_append_json_escaped(uint8_t *out,size_t capacity,const uint8_t *
         uint8_t c = *input++;
 
         switch (c) {
-        case '\"': string_append_formatted(out, capacity, "\\\""); break;
-        case '\\': string_append_formatted(out, capacity, "\\\\"); break;
-        case '\n': string_append_formatted(out, capacity, "\\n"); break;
-        case '\t': string_append_formatted(out, capacity, "\\t"); break;
-        case '\r': string_append_formatted(out, capacity, "\\r"); break;
+        case '\"': string_append_formatted(out, capacity, (const uint8_t *)("\\\"")); break;
+        case '\\': string_append_formatted(out, capacity, (const uint8_t *)("\\\\")); break;
+        case '\n': string_append_formatted(out, capacity, (const uint8_t *)("\\n")); break;
+        case '\t': string_append_formatted(out, capacity, (const uint8_t *)("\\t")); break;
+        case '\r': string_append_formatted(out, capacity, (const uint8_t *)("\\r")); break;
         default:
-            string_append_formatted(out, capacity, "%c", c);
+            string_append_formatted(out, capacity, (const uint8_t *)("%c"), c);
         }
     }
 
     return out;
 }
 uint8_t* string_append_wrap(uint8_t *output, size_t capacity, const uint8_t *prefix, const uint8_t *value, const uint8_t *suffix){
-    string_append_formatted(output, capacity, "%s", prefix);
-    string_append_formatted(output, capacity, "%s", value);
-    string_append_formatted(output, capacity, "%s", suffix);
+    string_append_formatted(output, capacity, (const uint8_t *)("%s"), prefix);
+    string_append_formatted(output, capacity, (const uint8_t *)("%s"), value);
+    string_append_formatted(output, capacity, (const uint8_t *)("%s"), suffix);
     return output;
 }
 
@@ -1753,7 +1753,7 @@ uint8_t*string_of_array(uint8_t*output, size_t output_total_capacity, bool hexfo
 	//----------------------------------------------------------
    	string_append_string(output, output_total_capacity, "%s", title);
    	//____debug____
-    string_append_int64(output, output_total_capacity, "[%zu] = {", input_array_length);
+    string_append_int64(output, output_total_capacity, (const uint8_t *)("[%zu] = {"), input_array_length);
    	//____debug____
     //----------------------------------------------------------
     const uint8_t *p = (const uint8_t *)input_array;
@@ -1814,7 +1814,7 @@ uint8_t*string_of_array(uint8_t*output, size_t output_total_capacity, bool hexfo
         }
         //-----------------------------------------------------------------------------------------------------
     }
-    string_append_string(output, output_total_capacity, "%s", "};\n");
+    string_append_string(output, output_total_capacity, (const uint8_t *)("%s"), (const uint8_t *)("};\n"));
 //    ____debug____
     return output;
 }

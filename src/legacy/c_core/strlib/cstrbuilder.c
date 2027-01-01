@@ -29,13 +29,13 @@ bool builder_append_raw(cstrbuilder_t* b, const uint8_t* s, size_t n) {
 
 bool cstrbuilder_indent(cstrbuilder_t* b) {
     for (size_t i = 0; i < b->indent; ++i)
-        if (!builder_append_raw(b, "    ", 4))
+        if (!builder_append_raw(b, (const uint8_t *)("    "), 4))
             return false;
     return true;
 }
 
 bool cstrbuilder_append(cstrbuilder_t* b, const uint8_t* s) {
-    size_t n = strlen(s);
+    size_t n = strlen((const char *)(s));
     if (b->at_line_start) {
         if (!cstrbuilder_indent(b)) return false;
         b->at_line_start = 0;
@@ -47,7 +47,7 @@ bool cstrbuilder_append_format(cstrbuilder_t* b, const uint8_t* fmt, ...) {
 	uint8_t tmp[512];
     va_list ap;
     va_start(ap, fmt);
-    size_t n = vsnprintf(tmp, sizeof(tmp), fmt, ap);
+    size_t n = vsnprintf((char *)(tmp), sizeof(tmp), (const char *)(fmt), ap);
     va_end(ap);
     if (n < 0) return false;
     if (b->len + (size_t)n >= b->capacity) return 0;
@@ -55,7 +55,7 @@ bool cstrbuilder_append_format(cstrbuilder_t* b, const uint8_t* fmt, ...) {
 }
 
 bool cstrbuilder_newline(cstrbuilder_t* b) {
-    if (!builder_append_raw(b, "\n", 1)) return false;
+    if (!builder_append_raw(b, (const uint8_t *)("\n"), 1)) return false;
     b->at_line_start = 1;
     return true;
 }

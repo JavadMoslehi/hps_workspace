@@ -62,13 +62,13 @@ void clearBit(uint8_t* array, int position) {
 }
 
 void bitOn_new(uint8_t* buf, uint8_t idx) {
-    debug_sendToFileStream(true, __FILE__, __FUNCTION__, __LINE__, NULL, "idx: %hhu", idx);
+    debug_sendToFileStream(true, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, NULL, (int8_t *)("idx: %hhu"), idx);
     idx--;
     while (idx >= 8) {
         buf++;
         idx -= 8;
     }
-    debug_sendToFileStream(true, __FILE__, __FUNCTION__, __LINE__, NULL, "idx: %hhu", idx);
+    debug_sendToFileStream(true, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, NULL, (int8_t *)("idx: %hhu"), idx);
     *buf |= (0x01 << (7 - idx));
 }
 void bitOff_new(uint8_t* buf, uint8_t idx) {

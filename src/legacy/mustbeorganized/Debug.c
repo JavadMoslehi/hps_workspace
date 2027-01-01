@@ -12,65 +12,65 @@ void debug_sendToFileStream(bool debugLevel, int8_t* thisFile,const int8_t* this
     if (debugLevel) {
         //------------------------------------------------------------------------------------------------------------------------------
         int8_t location[200] = {0};
-        strcpy(location, "(");
+        strcpy((char *)(location), "(");
         //------------------------------------------------------------------------------------------------------------------------------
         int8_t file[80 + 1] = {0};
         // string_has_content(thisFile) ? sprintf(file, "File: %s", thisFile) : NULL;
         // string_has_content(file) ? strcat(location, file) : NULL;
-        if (string_has_content(thisFile)) {
-            sprintf(file, "File: %s", thisFile);
+        if (string_has_content((const uint8_t *)(thisFile))) {
+            sprintf((char *)(file), "File: %s", thisFile);
         }
-        if (string_has_content(file)) {
-            strcat(location, file);
+        if (string_has_content((const uint8_t *)(file))) {
+            strcat((char *)(location), (const char *)(file));
         }
         //------------------------------------------------------------------------------------------------------------------------------
-        strcat(location, ", ");
+        strcat((char *)(location), ", ");
         //------------------------------------------------------------------------------------------------------------------------------
         int8_t function[80 + 1] = {0};
         // string_has_content(thisFunction) ? sprintf(function, "Function: %s", thisFunction) : NULL;
         // string_has_content(function) ? strcat(location, function) : NULL;
-        if (string_has_content(thisFunction)) {
-            sprintf(function, "Function: %s()", thisFunction);
+        if (string_has_content((const uint8_t *)(thisFunction))) {
+            sprintf((char *)(function), "Function: %s()", thisFunction);
         }
-        if (string_has_content(function)) {
-            strcat(location, function);
+        if (string_has_content((const uint8_t *)(function))) {
+            strcat((char *)(location), (const char *)(function));
         }
         //------------------------------------------------------------------------------------------------------------------------------
-        strcat(location, ", ");
+        strcat((char *)(location), ", ");
         //------------------------------------------------------------------------------------------------------------------------------
         int8_t line[20 + 1] = {0};
         // (thisLine > 0) ? (sprintf(line, "Line: %ld", thisLine)) : NULL;
         // string_has_content(line) ? strcat(location, line) : NULL;
         if (thisLine > 0) {
-            (sprintf(line, "Line: %llu", thisLine));
+            (sprintf((char *)(line), "Line: %zu", thisLine));
         }
-        if (string_has_content(line)) {
-            strcat(location, line);
+        if (string_has_content((const uint8_t *)(line))) {
+            strcat((char *)(location), (const char *)(line));
         }
         //------------------------------------------------------------------------------------------------------------------------------
-        strcat(location, ")");
+        strcat((char *)(location), ")");
         //------------------------------------------------------------------------------------------------------------------------------
         int8_t output[DEBUG_MAXIMUM_BUFFER_LENGTH] = {0};
         {
             va_list args;
             va_start(args, description);
-            vsprintf(output, description, args);
+            vsprintf((char *)(output), (const char *)(description), args);
             va_end(args);
         }
         //------------------------------------------------------------------------------------------------------------------------------
         int8_t str[2 * DEBUG_MAXIMUM_BUFFER_LENGTH] = {0};
         {
             //------------------------------------------------------------------------------------------------------------------------------
-            string_has_content(location) ? strcat(str, location) : NULL;
+            string_has_content((const uint8_t *)(location)) ? strcat((char *)(str), (const char *)(location)) : NULL;
             //------------------------------------------------------------------------------------------------------------------------------
-            string_has_content(title) ? strcat(str, title) : NULL;
+            string_has_content((const uint8_t *)(title)) ? strcat((char *)(str), (const char *)(title)) : NULL;
             //------------------------------------------------------------------------------------------------------------------------------
-            string_has_content(output) ? strcat(str, output) : NULL;
+            string_has_content((const uint8_t *)(output)) ? strcat((char *)(str), (const char *)(output)) : NULL;
             //------------------------------------------------------------------------------------------------------------------------------
-            strcat(str, "\n");
+            strcat((char *)(str), "\n");
             //------------------------------------------------------------------------------------------------------------------------------
-            if(string_has_content(str)){
-                fprintf(stdout, str);
+            if(string_has_content((const uint8_t *)(str))){
+                fprintf(stdout, "%s", (const char *)(str));
 			}
             //------------------------------------------------------------------------------------------------------------------------------
         }
@@ -79,7 +79,7 @@ void debug_sendToFileStream(bool debugLevel, int8_t* thisFile,const int8_t* this
     //------------------------------------------------------------------------------------------------------------------------------
 #endif
 }
-int8_t* const debug_prepareUint8ArrayAsHexString(int8_t* const outputString, size_t outputStringTotalCapacity, const int8_t const inputArray[], const size_t inputArrayLength) {
+int8_t* const debug_prepareUint8ArrayAsHexString(int8_t* const outputString, size_t outputStringTotalCapacity, const int8_t inputArray[], const size_t inputArrayLength) {
 #ifndef REALEASE
     if (!outputString || outputStringTotalCapacity <= 0 || !inputArray || inputArrayLength <= 0) {
         return outputString ? outputString : NULL;
@@ -87,13 +87,13 @@ int8_t* const debug_prepareUint8ArrayAsHexString(int8_t* const outputString, siz
     size_t i;
     int8_t temporary[10] = {0};
     for (i = 0; i < inputArrayLength; i++) {
-        if (string_length(outputString) > (outputStringTotalCapacity - 1)) {
+        if (string_length((const uint8_t *)(outputString)) > (outputStringTotalCapacity - 1)) {
             break;
         }
-        sprintf(temporary, "%02hhX ", (int8_t)(*(inputArray+i)));
-        strcat(outputString, temporary);
+        sprintf((char *)(temporary), "%02hhX ", (int8_t)(*(inputArray+i)));
+        strcat((char *)(outputString), (const char *)(temporary));
         // outputStringTotalCapacity--;
-        outputStringTotalCapacity -= strlen(temporary);
+        outputStringTotalCapacity -= strlen((const char *)(temporary));
     }
     *(outputString + outputStringTotalCapacity) = '\0';
 #endif
@@ -103,24 +103,24 @@ void debug_uint8Array_sendToFileStream(bool debugLevel, int8_t* thisFile,const i
 #ifndef REALEASE
     //==================================================================================================
     int8_t str[2 * 2 * DEBUG_MAXIMUM_BUFFER_LENGTH] = {0};
-    strcpy(str, "");
+    strcpy((char *)(str), "");
     //==================================================================================================
     int8_t hexString[2 * DEBUG_MAXIMUM_BUFFER_LENGTH] = {0};
     debug_prepareUint8ArrayAsHexString(hexString, ARRAY_LENGTH(hexString), thisArray, thisArrayLength);
-    string_has_content(hexString) ? strcat(str, hexString) : NULL;
+    string_has_content((const uint8_t *)(hexString)) ? strcat((char *)(str), (const char *)(hexString)) : NULL;
     //==================================================================================================
-    if (string_length(description)) {
+    if (string_length((const uint8_t *)(description))) {
     	int8_t output[DEBUG_MAXIMUM_BUFFER_LENGTH] = {0};
     	//--------------------------------------------------------
     	va_list args;
         va_start(args, description);
-        vsprintf(output, description, args);
+        vsprintf((char *)(output), (const char *)(description), args);
         va_end(args);
         //--------------------------------------------------------
-        string_has_content(output) ? strcat(str, output) : NULL;
+        string_has_content((const uint8_t *)(output)) ? strcat((char *)(str), (const char *)(output)) : NULL;
     }
 	    //==================================================================================================
-	debug_sendToFileStream(debugLevel, thisFile, thisFunction, thisLine, title, "%s", str);
+	debug_sendToFileStream(debugLevel, thisFile, thisFunction, thisLine, title, (int8_t *)("%s"), str);
 #endif
 }
 
@@ -139,7 +139,7 @@ void trace(const uint8_t* string, ...) {
 		uint8_t buffer[DEBUG_MAXIMUM_BUFFER_LENGTH] = { 0 };
 		va_list args;
 		va_start(args, string);
-		int32_t bufferLength = vsprintf(buffer, string, args);
+		int32_t bufferLength = vsprintf((char *)(buffer), (const char *)(string), args);
 		va_end(args);
 		if (bufferLength < 0) {
 			return;

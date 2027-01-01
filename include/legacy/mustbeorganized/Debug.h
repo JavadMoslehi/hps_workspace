@@ -445,7 +445,7 @@ void trace(const uint8_t* string, ...);
 //--------------------------------------------------------------------------------------------------
 
 void debug_sendToFileStream(bool debugLevel, int8_t* thisFile, const int8_t* thisFunction, size_t thisLine, int8_t* title, int8_t* description, ...);
-int8_t* const debug_prepareUint8ArrayAsHexString(int8_t* const outputString, size_t outputStringTotalCapacity, const int8_t const inputArray[], const size_t inputArrayLength);
+int8_t* const debug_prepareUint8ArrayAsHexString(int8_t* const outputString, size_t outputStringTotalCapacity, const int8_t inputArray[], const size_t inputArrayLength);
 void debug_uint8Array_sendToFileStream(bool debugLevel, int8_t* thisFile, const int8_t* thisFunction, size_t thisLine, int8_t* title, int8_t thisArray[], size_t thisArrayLength, int8_t* description, ...);
 //--------------------------------------------------------------------------------------------------
 //--------------------------------------------------------------------------------------------------

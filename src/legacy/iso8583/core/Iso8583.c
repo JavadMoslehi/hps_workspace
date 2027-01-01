@@ -312,8 +312,8 @@ void iso8583_print(uint8_t* thisFile,uint8_t* thisFunction, size_t thisLine, iso
 	int8_t title[20] = { 0 };
 	//------------------------------------------------------------------------------------------------------------
 	debug_uint8Array_sendToFileStream(true,
-			thisFile,
-			thisFunction,
+			(int8_t *)(thisFile),
+			(const int8_t *)(thisFunction),
 			thisLine,
 			(int8_t*)"mti: ",
 			(int8_t*)msg->mti.digits,

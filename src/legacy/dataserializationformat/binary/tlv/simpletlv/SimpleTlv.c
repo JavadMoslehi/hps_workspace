@@ -29,7 +29,7 @@ void simpleTlv_setValue(SimpleTlv* const __this__, uint8_t inputValue[], uint64_
         memset(__this__->value, 0, sizeof(__this__->value));
         __this__->length = lengthCanBeCopied;
         // memmove(__this__->value, inputValue, lengthCanBeCopied);
-        strncpy(__this__->value, inputValue, lengthCanBeCopied);
+        strncpy((char *)(__this__->value), (const char *)(inputValue), lengthCanBeCopied);
     }
 }
 size_t simpleTlv_getValue(SimpleTlv* const __this__, uint8_t outputValue[], uint64_t outputValueTotalLength) {    
@@ -57,7 +57,7 @@ static char uint8_t_toHexString(unsigned char* outputHexString, uint8_t inputCha
     // if (0 > inputCharacter || inputCharacter > UCHAR_MAX) {
     //     return -1;
     // }
-    sprintf(outputHexString, "%02hhX", inputCharacter);
+    sprintf((char *)(outputHexString), "%02hhX", inputCharacter);
     outputHexString[1 * 2] = '\0';
     return 0;
 }
@@ -68,10 +68,10 @@ static char uint16_t_toHexString(unsigned char* outputHexString, uint16_t inputS
     // }
     switch (sizeof(inputShort)) {
         case 2:
-            sprintf(outputHexString, "%04hX", inputShort);
+            sprintf((char *)(outputHexString), "%04hX", inputShort);
             break;
         case 4:
-            sprintf(outputHexString, "%08hX", inputShort);
+            sprintf((char *)(outputHexString), "%08hX", inputShort);
             break;
     }
     return 0;
@@ -83,10 +83,10 @@ static char uint32_t_toHexString(unsigned char* outputHexString, uint32_t inputI
     // }
     switch (sizeof(inputInteger)) {
         case 2:
-            sprintf(outputHexString, "%04X", inputInteger);
+            sprintf((char *)(outputHexString), "%04X", inputInteger);
             break;
         case 4:
-            sprintf(outputHexString, "%08X", inputInteger);
+            sprintf((char *)(outputHexString), "%08X", inputInteger);
             break;
     }
     return 0;
@@ -99,10 +99,10 @@ static char uint64_t_toHexString(unsigned char* outputHexString, uint64_t inputL
 
     switch (sizeof(inputLongLong)) {
         case 8:
-            sprintf(outputHexString, "%016llX", inputLongLong);
+            sprintf((char *)(outputHexString), "%016llX", inputLongLong);
             break;
         case 10:
-            sprintf(outputHexString, "%020llX", inputLongLong);
+            sprintf((char *)(outputHexString), "%020llX", inputLongLong);
             break;
     }
     return 0;
@@ -177,7 +177,7 @@ uint8_t* simpleTlv_toString(SimpleTlv* __this__, uint8_t* outputString, size_t o
     //============================================================================================================
     if (outputStringTotalLength >= __this__->length ) {
         // unsignedCharArray_convertToHexString(outputString + string_length(outputString), thisSimpleTlv->value, thisSimpleTlv->length);
-        strncpy(outputString + string_length(outputString), __this__->value, __this__->length);
+        strncpy((char *)(outputString + string_length(outputString)), (const char *)(__this__->value), __this__->length);
         outputStringTotalLength -= __this__->length;
     }
     //============================================================================================================
@@ -240,7 +240,7 @@ size_t simpleTlvArray_resetIndex(SimpleTlv __thisArray__[], size_t __thisArrayTo
 }
 //======================================================================================================================================
 bool simpleTlv_parseAsciiStringByTagHexString(SimpleTlv* __this__, uint8_t* inputAsciiStringOfSimpleTlv, size_t index, uint8_t* searchTagHexString) {
-    if (!__this__ || string_is_empty(inputAsciiStringOfSimpleTlv) || ((int64_t)index) < 0 || string_is_empty(inputAsciiStringOfSimpleTlv + index) || string_is_empty(searchTagHexString) || !string_is_hex(searchTagHexString)) {
+    if (!__this__ || string_is_empty(inputAsciiStringOfSimpleTlv) || ((int64_t)index) < 0 || string_is_empty(inputAsciiStringOfSimpleTlv + index) || string_is_empty(searchTagHexString) || !string_is_hex((const int8_t *)(searchTagHexString))) {
         return false;
     }
     memset(__this__, 0, sizeof(SimpleTlv));
@@ -249,23 +249,23 @@ bool simpleTlv_parseAsciiStringByTagHexString(SimpleTlv* __this__, uint8_t* inpu
     if (foundIndex >= 0) {
         //==============================================================================================================================
         uint8_t hexStringTag[2 + 1] = {0};
-        strncpy(hexStringTag, inputAsciiStringOfSimpleTlv + foundIndex, 2);
-        if (string_length(hexStringTag) && string_is_hex(hexStringTag)) {
+        strncpy((char *)(hexStringTag), (const char *)(inputAsciiStringOfSimpleTlv + foundIndex), 2);
+        if (string_length(hexStringTag) && string_is_hex((const int8_t *)(hexStringTag))) {
             simpleTlv_setTag(__this__, string_convertHexStringToUint64(hexStringTag));
         } else {
             return false;
         }
         //==============================================================================================================================
         uint8_t hexStringLength[2 + 1] = {0};
-        strncpy(hexStringLength, inputAsciiStringOfSimpleTlv + foundIndex + string_length(hexStringTag), 2);
-        if (string_length(hexStringLength) && string_is_hex(hexStringLength)) {
+        strncpy((char *)(hexStringLength), (const char *)(inputAsciiStringOfSimpleTlv + foundIndex + string_length(hexStringTag)), 2);
+        if (string_length(hexStringLength) && string_is_hex((const int8_t *)(hexStringLength))) {
             simpleTlv_setLength(__this__, string_convertHexStringToUint64(hexStringLength));
         } else {
             return false;
         }
         //==============================================================================================================================
         uint8_t stringValue[SIMPLE_TLV_MAXIMUM_LENGTH_OF_VALUE + 1] = {0};
-        strncpy(stringValue, inputAsciiStringOfSimpleTlv + foundIndex + string_length(hexStringTag) + string_length(hexStringLength), simpleTlv_getLength(__this__));
+        strncpy((char *)(stringValue), (const char *)(inputAsciiStringOfSimpleTlv + foundIndex + string_length(hexStringTag) + string_length(hexStringLength)), simpleTlv_getLength(__this__));
         if (string_length(stringValue)) {
             simpleTlv_setValue(__this__, inputAsciiStringOfSimpleTlv + foundIndex + string_length(hexStringTag) + string_length(hexStringLength), simpleTlv_getLength(__this__));
         } else {
@@ -278,14 +278,14 @@ bool simpleTlv_parseAsciiStringByTagHexString(SimpleTlv* __this__, uint8_t* inpu
 }
 size_t simpleTlvArray_parseHexStringOfSimpleTlvByTagHexStringArray(SimpleTlv __thisArray__[], size_t __thisArrayTotalCapacity__, uint8_t* inputHexStringOfSimpleTlv, uint8_t* inputSearchTagHexStringArray[], size_t inputSearchTagHexStringArrayLength) {    
     size_t __thisArrayLength__ = 0;
-    if (!__thisArray__ || (int64_t)__thisArrayTotalCapacity__ <= 0 || string_is_empty(inputHexStringOfSimpleTlv) || !string_is_hex(inputHexStringOfSimpleTlv) || !inputSearchTagHexStringArray || inputSearchTagHexStringArrayLength <= 0) {
+    if (!__thisArray__ || (int64_t)__thisArrayTotalCapacity__ <= 0 || string_is_empty(inputHexStringOfSimpleTlv) || !string_is_hex((const int8_t *)(inputHexStringOfSimpleTlv)) || !inputSearchTagHexStringArray || inputSearchTagHexStringArrayLength <= 0) {
         return __thisArrayLength__;
     }
     //================================================================================================================================
     size_t i;
     //================================================================================================================================
     for (i = 0; i < inputSearchTagHexStringArrayLength; i++) {
-        if (!string_is_hex(inputSearchTagHexStringArray[i])) {
+        if (!string_is_hex((const int8_t *)(inputSearchTagHexStringArray[i]))) {
             return __thisArrayLength__;
         }
     }
@@ -318,7 +318,7 @@ size_t simpleTlvArray_parseAsciiStringOfSimpleTlvByTagHexStringArray(SimpleTlv _
     size_t i;
     //================================================================================================================================
     for (i = 0; i < inputSearchTagHexStringArrayLength; i++) {
-        if (!string_is_hex(inputSearchTagHexStringArray[i])) {
+        if (!string_is_hex((const int8_t *)(inputSearchTagHexStringArray[i]))) {
             return __thisArrayLength__;
         }
     }
@@ -353,7 +353,7 @@ int64_t simpleTlvArray_findSimpleTlvByTagValue(SimpleTlv __thisArray__[], size_t
     return foundIndex;
 }
 int64_t simpleTlvArray_findSimpleTlvByTagHexString(SimpleTlv __thisArray__[], size_t __thisArrayLength__, uint8_t* searchTagHexString){
-    if (!__thisArray__ || (int64_t)__thisArrayLength__ <= 0 || string_is_empty(searchTagHexString) || !string_is_hex(searchTagHexString)) {
+    if (!__thisArray__ || (int64_t)__thisArrayLength__ <= 0 || string_is_empty(searchTagHexString) || !string_is_hex((const int8_t *)(searchTagHexString))) {
         return -1;
     }
     return simpleTlvArray_findSimpleTlvByTagValue(__thisArray__, __thisArrayLength__, string_convertHexStringToUint64(searchTagHexString));

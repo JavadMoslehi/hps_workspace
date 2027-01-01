@@ -204,7 +204,7 @@ void ecdTlv_setValue(EcdTlv* const thisEcdTlv, uint8_t inputValue[], uint64_t in
         memset(thisEcdTlv->value, 0, sizeof(thisEcdTlv->value));
         thisEcdTlv->length = lengthCanBeCopied;
         // memmove(thisEcdTlv->value, inputValue, lengthCanBeCopied);
-        strncpy(thisEcdTlv->value, inputValue, lengthCanBeCopied);
+        strncpy((char *)(thisEcdTlv->value), (const char *)(inputValue), lengthCanBeCopied);
     }
 }
 size_t ecdTlv_getValue(EcdTlv* const thisEcdTlv, uint8_t outputValue[], uint64_t outputValueTotalLength) {
@@ -295,7 +295,7 @@ uint8_t* ecdTlv_toString(EcdTlv* thisEcdTlv, uint8_t* outputString, size_t outpu
     //============================================================================================================
     if (outputStringTotalLength >= thisEcdTlv->length ) {
         // unsignedCharArray_convertToHexString(outputString + string_length(outputString), thisEcdTlv->value, thisEcdTlv->length);
-        strncpy(outputString + string_length(outputString), thisEcdTlv->value, thisEcdTlv->length);
+        strncpy((char *)(outputString + string_length(outputString)), (const char *)(thisEcdTlv->value), thisEcdTlv->length);
         outputStringTotalLength -= thisEcdTlv->length;
     }
     //============================================================================================================
@@ -360,7 +360,7 @@ size_t ecdTlvArray_resetIndex(EcdTlv thisEcdTlvArray[], size_t thisEcdTlvArrayTo
 }
 //======================================================================================================================================
 bool ecdTlv_parseAsciiStringByTagHexString(EcdTlv* thisEcdTlv, uint8_t* inputAsciiStringOfEcdTlv, size_t index, uint8_t* searchTagHexString) {
-    if (!thisEcdTlv || string_is_empty(inputAsciiStringOfEcdTlv) || ((int64_t)index) < 0 || string_is_empty(inputAsciiStringOfEcdTlv + index) || string_is_empty(searchTagHexString) || !string_is_hex(searchTagHexString)) {
+    if (!thisEcdTlv || string_is_empty(inputAsciiStringOfEcdTlv) || ((int64_t)index) < 0 || string_is_empty(inputAsciiStringOfEcdTlv + index) || string_is_empty(searchTagHexString) || !string_is_hex((const int8_t *)(searchTagHexString))) {
         return false;
     }
     memset(thisEcdTlv, 0, sizeof(EcdTlv));
@@ -369,23 +369,23 @@ bool ecdTlv_parseAsciiStringByTagHexString(EcdTlv* thisEcdTlv, uint8_t* inputAsc
     if (foundIndex >= 0) {
         //==============================================================================================================================
         uint8_t hexStringTag[2 + 1] = {0};
-        strncpy(hexStringTag, inputAsciiStringOfEcdTlv + foundIndex, 2);
-        if (string_length(hexStringTag) && string_is_hex(hexStringTag)) {
+        strncpy((char *)(hexStringTag), (const char *)(inputAsciiStringOfEcdTlv + foundIndex), 2);
+        if (string_length(hexStringTag) && string_is_hex((const int8_t *)(hexStringTag))) {
             ecdTlv_setTag(thisEcdTlv, string_convertHexStringToUint64(hexStringTag));
         } else {
             return false;
         }
         //==============================================================================================================================
         uint8_t hexStringLength[2 + 1] = {0};
-        strncpy(hexStringLength, inputAsciiStringOfEcdTlv + foundIndex + string_length(hexStringTag), 2);
-        if (string_length(hexStringLength) && string_is_hex(hexStringLength)) {
+        strncpy((char *)(hexStringLength), (const char *)(inputAsciiStringOfEcdTlv + foundIndex + string_length(hexStringTag)), 2);
+        if (string_length(hexStringLength) && string_is_hex((const int8_t *)(hexStringLength))) {
             ecdTlv_setLength(thisEcdTlv, string_convertHexStringToUint64(hexStringLength));
         } else {
             return false;
         }
         //==============================================================================================================================
         uint8_t stringValue[ECDTLV_MAXIMUM_LENGTH_OF_VALUE + 1] = {0};
-        strncpy(stringValue, inputAsciiStringOfEcdTlv + foundIndex + string_length(hexStringTag) + string_length(hexStringLength), ecdTlv_getLength(thisEcdTlv));
+        strncpy((char *)(stringValue), (const char *)(inputAsciiStringOfEcdTlv + foundIndex + string_length(hexStringTag) + string_length(hexStringLength)), ecdTlv_getLength(thisEcdTlv));
         if (string_length(stringValue)) {
             ecdTlv_setValue(thisEcdTlv, inputAsciiStringOfEcdTlv + foundIndex + string_length(hexStringTag) + string_length(hexStringLength), ecdTlv_getLength(thisEcdTlv));
         } else {
@@ -398,14 +398,14 @@ bool ecdTlv_parseAsciiStringByTagHexString(EcdTlv* thisEcdTlv, uint8_t* inputAsc
 }
 size_t ecdTlvArray_parseHexStringOfEcdTlvByTagHexStringArray(EcdTlv thisEcdTlvArray[], size_t thisEcdTlvArrayTotalCapacity, uint8_t* inputHexStringOfEcdTlv, uint8_t* inputSearchTagHexStringArray[], size_t inputSearchTagHexStringArrayLength) {
     size_t thisEcdTlvArrayLength = 0;
-    if (!thisEcdTlvArray || (int64_t)thisEcdTlvArrayTotalCapacity <= 0 || string_is_empty(inputHexStringOfEcdTlv) || !string_is_hex(inputHexStringOfEcdTlv) || !inputSearchTagHexStringArray || inputSearchTagHexStringArrayLength <= 0) {
+    if (!thisEcdTlvArray || (int64_t)thisEcdTlvArrayTotalCapacity <= 0 || string_is_empty(inputHexStringOfEcdTlv) || !string_is_hex((const int8_t *)(inputHexStringOfEcdTlv)) || !inputSearchTagHexStringArray || inputSearchTagHexStringArrayLength <= 0) {
         return thisEcdTlvArrayLength;
     }
     //================================================================================================================================
     size_t i;
     //================================================================================================================================
     for (i = 0; i < inputSearchTagHexStringArrayLength; i++) {
-        if (!string_is_hex(inputSearchTagHexStringArray[i])) {
+        if (!string_is_hex((const int8_t *)(inputSearchTagHexStringArray[i]))) {
             return thisEcdTlvArrayLength;
         }
     }
@@ -438,7 +438,7 @@ size_t ecdTlvArray_parseAsciiStringOfEcdTlvByTagHexStringArray(EcdTlv thisEcdTlv
     size_t i;
     //================================================================================================================================
     for (i = 0; i < inputSearchTagHexStringArrayLength; i++) {
-        if (!string_is_hex(inputSearchTagHexStringArray[i])) {
+        if (!string_is_hex((const int8_t *)(inputSearchTagHexStringArray[i]))) {
             return thisEcdTlvArrayLength;
         }
     }
@@ -474,7 +474,7 @@ int64_t ecdTlvArray_findEcdTlvByTagValue(EcdTlv thisEcdTlvArray[], size_t thisEc
     return foundIndex;
 }
 int64_t ecdTlvArray_findEcdTlvByTagHexString(EcdTlv thisEcdTlvArray[], size_t thisEcdTlvArrayLength, uint8_t* searchTagHexString){
-    if (!thisEcdTlvArray || (int64_t)thisEcdTlvArrayLength <= 0 || string_is_empty(searchTagHexString) || !string_is_hex(searchTagHexString)) {
+    if (!thisEcdTlvArray || (int64_t)thisEcdTlvArrayLength <= 0 || string_is_empty(searchTagHexString) || !string_is_hex((const int8_t *)(searchTagHexString))) {
         return -1;
     }
     return ecdTlvArray_findEcdTlvByTagValue(thisEcdTlvArray, thisEcdTlvArrayLength, string_convertHexStringToUint64(searchTagHexString));

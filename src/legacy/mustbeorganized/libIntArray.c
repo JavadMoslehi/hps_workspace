@@ -422,13 +422,13 @@ void demo_array_convertByteArrayToBitArrayAndViceVersa() {
     fprintf(stdout, "byteArray: ");
     ////unsignedCharArray_writeAsHexadecimal(stdout, byteArray, byteArrayLength);
     fprintf(stdout, "------------------convert byte array to bit array-------------------\n");
-    result = unsignedCharArray_convertByteArrayToBitArray(bitArray, bitArrayLength, byteArray, byteArrayLength);
+    result = unsignedCharArray_convertByteArrayToBitArray((unsigned char *)(bitArray), bitArrayLength, (unsigned char *)(byteArray), byteArrayLength);
     fprintf(stdout, "bitArray: ");
     // ////unsignedCharArray_writeAsHexadecimal(stdout, bitArray, bitArrayLength);
     //unsignedCharArray_writeAsDecimal(stdout, bitArray, bitArrayLength);
     fprintf(stdout, "------------------convert bit array to byte  array-------------------\n");
     memset(byteArray, 0, sizeof(byteArray));
-    result = unsignedCharArray_convertBitArrayToByteArray(byteArray, byteArrayLength, bitArray, bitArrayLength);
+    result = unsignedCharArray_convertBitArrayToByteArray((unsigned char *)(byteArray), byteArrayLength, (unsigned char *)(bitArray), bitArrayLength);
     fprintf(stdout, "byteArray: ");
     ////unsignedCharArray_writeAsHexadecimal(stdout, byteArray, byteArrayLength);
 }
@@ -1701,21 +1701,21 @@ void test_array_sortByBubble() {
     {
         char inputArray[10] = {0x99, 0x88, 0x77, 0x66, 0x55, 0x44, 0x33, 0x22, 0x11, 0x00};
 //        charArray_writeAsHexadecimal(stdout, inputArray, ARRAY_LENGTH(inputArray));
-        unsignedCharArray_sortByBubble(inputArray, ARRAY_LENGTH(inputArray));
+        unsignedCharArray_sortByBubble((unsigned char *)(inputArray), ARRAY_LENGTH(inputArray));
 //        charArray_writeAsHexadecimal(stdout, inputArray, ARRAY_LENGTH(inputArray));
     }
     {
         short inputArray[10] = {0x9999, 0x8888, 0x7777, 0x6666, 0x5555,
                                 0x4444, 0x3333, 0x2222, 0x1111, 0x0000};
 //        shortArray_writeAsHexadecimal(stdout, inputArray, ARRAY_LENGTH(inputArray));
-        unsignedShortArray_sortByBubble(inputArray, ARRAY_LENGTH(inputArray));
+        unsignedShortArray_sortByBubble((unsigned short *)(inputArray), ARRAY_LENGTH(inputArray));
 //        shortArray_writeAsHexadecimal(stdout, inputArray, ARRAY_LENGTH(inputArray));
     }
     {
         int inputArray[10] = {0x99999999, 0x88888888, 0x77777777, 0x66666666, 0x55555555,
                               0x44444444, 0x33333333, 0x22222222, 0x11111111, 0x00000000};
         //intArray_writeAsHexadecimal(stdout, inputArray, ARRAY_LENGTH(inputArray));
-        unsignedIntArray_sortByBubble(inputArray, ARRAY_LENGTH(inputArray));
+        unsignedIntArray_sortByBubble((unsigned int *)(inputArray), ARRAY_LENGTH(inputArray));
         //intArray_writeAsHexadecimal(stdout, inputArray, ARRAY_LENGTH(inputArray));
     }
     {
@@ -1723,7 +1723,7 @@ void test_array_sortByBubble() {
                                     0x7777777777777777, 0x6666666666666666, 0x5555555555555555, 0x4444444444444444,
                                     0x3333333333333333, 0x2222222222222222, 0x1111111111111111, 0x0000000000000000};
         //long//longArray_writeAsHexadecimal(stdout, inputArray, ARRAY_LENGTH(inputArray));
-        unsignedLongLongArray_sortByBubble(inputArray, ARRAY_LENGTH(inputArray));
+        unsignedLongLongArray_sortByBubble((unsigned long long *)(inputArray), ARRAY_LENGTH(inputArray));
         //long//longArray_writeAsHexadecimal(stdout, inputArray, ARRAY_LENGTH(inputArray));
     }
     {

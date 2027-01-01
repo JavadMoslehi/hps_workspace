@@ -9,9 +9,9 @@ Transaction* transaction_getSample(Transaction* thisTransaction) {
     thisTransaction->cIsoMsgType = 2;  // isoSale;
     memset(thisTransaction->encryptedPin1, 0, sizeof(thisTransaction->encryptedPin1));
     strcpy(thisTransaction->encryptedPin1, "0256");
-    debug_sendToFileStream(DEBUG_LEVEL_ON_TRANSACTION_VALUE, __FILE__, __FUNCTION__, __LINE__, NULL, "thisTransaction->encryptedPin1: %s\n", thisTransaction->encryptedPin1);
-    security_getPinBlock(thisTransaction->encryptedPin1, sizeof(thisTransaction->encryptedPin1), thisTransaction->track2, sizeof(thisTransaction->track2), '=', "0123456789ABCDEFFEDCBA9876543210");
-    debug_sendToFileStream(DEBUG_LEVEL_ON_TRANSACTION_VALUE, __FILE__, __FUNCTION__, __LINE__, NULL, "thisTransaction->encryptedPin1: %s\n", thisTransaction->encryptedPin1);
+    debug_sendToFileStream(DEBUG_LEVEL_ON_TRANSACTION_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, NULL, (int8_t *)("thisTransaction->encryptedPin1: %s\n"), thisTransaction->encryptedPin1);
+    security_getPinBlock((int8_t *)(thisTransaction->encryptedPin1), sizeof(thisTransaction->encryptedPin1), (int8_t *)(thisTransaction->track2), sizeof(thisTransaction->track2), '=', (uint8_t *)("0123456789ABCDEFFEDCBA9876543210"));
+    debug_sendToFileStream(DEBUG_LEVEL_ON_TRANSACTION_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, NULL, (int8_t *)("thisTransaction->encryptedPin1: %s\n"), thisTransaction->encryptedPin1);
     // D63C60DD8B5BED28
     strcpy(thisTransaction->amount, "000000002000");
     thisTransaction->traceNumber = 43;
@@ -34,10 +34,10 @@ Transaction* const transaction_getTerminalInformation(Transaction* const thisTra
     dateTime_convertDateFromGregorianToPersian(&thisTransaction->solarDateTime, &thisTransaction->gregorianDateTime);    
     uint8_t dateTimeString[14 + 1] = {0};    
     memset(dateTimeString, 0, sizeof(dateTimeString));
-    dateTime_toStringInFormatYyyyMmDdHhMmSs(&thisTransaction->gregorianDateTime, dateTimeString, sizeof(dateTimeString));
-    debug_sendToFileStream(DEBUG_LEVEL_ON_TRANSACTION_VALUE, __FILE__, __FUNCTION__, __LINE__, NULL, "dateTimeString: %s\n", dateTimeString);    
+    dateTime_toStringInFormatYyyyMmDdHhMmSs(&thisTransaction->gregorianDateTime, (int8_t *)(dateTimeString), sizeof(dateTimeString));
+    debug_sendToFileStream(DEBUG_LEVEL_ON_TRANSACTION_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, NULL, (int8_t *)("dateTimeString: %s\n"), dateTimeString);    
     memset(dateTimeString, 0, sizeof(dateTimeString));
-    dateTime_toStringInFormatYyyyMmDdHhMmSs(&thisTransaction->solarDateTime, dateTimeString, sizeof(dateTimeString));
-    debug_sendToFileStream(DEBUG_LEVEL_ON_TRANSACTION_VALUE, __FILE__, __FUNCTION__, __LINE__, NULL, "dateTimeString: %s\n", dateTimeString);
+    dateTime_toStringInFormatYyyyMmDdHhMmSs(&thisTransaction->solarDateTime, (int8_t *)(dateTimeString), sizeof(dateTimeString));
+    debug_sendToFileStream(DEBUG_LEVEL_ON_TRANSACTION_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, NULL, (int8_t *)("dateTimeString: %s\n"), dateTimeString);
     return thisTransaction;
 }

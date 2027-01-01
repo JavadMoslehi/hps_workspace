@@ -84,7 +84,7 @@ void unpack_sep_0710(bytearray_t *out) {
 
 	uint8_t bytearray_of_response[1000] = {0};
 	size_t bytearray_of_response_length = string_convert_hexstring_to_uint8array(bytearray_of_response, 1000, response);
-	debug_conditional_uint8array_send("bytearray_of_response: ", bytearray_of_response, bytearray_of_response_length);
+	debug_conditional_uint8array_send("bytearray_of_response: ", (int8_t *)(bytearray_of_response), bytearray_of_response_length);
 //	fprintf(stdout, "response: %s\n", response);
 	out = bytearray_new_with_data(bytearray_of_response, bytearray_of_response_length);
 	bytearray_debug(out);

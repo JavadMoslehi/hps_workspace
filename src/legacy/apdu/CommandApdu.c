@@ -166,9 +166,9 @@ size_t commandApdu_toUint8Array(CommandApdu* const thisCommandApdu, uint8_t outp
 }
 
 void commandApdu_debug(bool debugLevel, uint8_t* thisFile, const uint8_t* thisFunction, size_t thisLine, uint8_t* title, const CommandApdu* const thisCommandApdu) {
-    debug_sendToFileStream(debugLevel, thisFile, thisFunction, thisLine, "host------------------->Smart Card", NULL);
+    debug_sendToFileStream(debugLevel, (int8_t *)(thisFile), (const int8_t *)(thisFunction), thisLine, (int8_t *)("host------------------->Smart Card"), NULL);
     uint8_t byteArray[2 * COMMAND_APDU_MAXIMUM_OUTPUT_BUFFER_LENGTH] = {0};
     size_t byteArrayLength = commandApdu_toUint8Array((CommandApdu*)thisCommandApdu, byteArray, ARRAY_LENGTH(byteArray));
-    debug_uint8Array_sendToFileStream(debugLevel, thisFile, thisFunction, thisLine, title, byteArray, byteArrayLength, NULL);
-    debug_sendToFileStream(debugLevel, thisFile, thisFunction, thisLine, "host------------------->Smart Card", NULL);
+    debug_uint8Array_sendToFileStream(debugLevel, (int8_t *)(thisFile), (const int8_t *)(thisFunction), thisLine, (int8_t *)(title), (int8_t *)(byteArray), byteArrayLength, NULL);
+    debug_sendToFileStream(debugLevel, (int8_t *)(thisFile), (const int8_t *)(thisFunction), thisLine, (int8_t *)("host------------------->Smart Card"), NULL);
 }

@@ -2,39 +2,39 @@
 
 bool tripleDes_cryptoHexString(uint8_t* outputHexString, size_t outputHexStringTotalCapacity, uint8_t* inputHexString, uint8_t* keyHexString, bool isCryptoModeEncrypting) {
     if ((!outputHexString || outputHexStringTotalCapacity - 1 < (2 * 16)) ||
-        (string_is_empty(inputHexString) || !string_is_hex(inputHexString)) ||
-        (string_is_empty(keyHexString) || !string_is_hex(keyHexString))) {
-        debug_sendToFileStream(DEBUG_LEVEL_ON_SECURITY_VALUE, __FILE__, __FUNCTION__, __LINE__, NULL, NULL);
+        (string_is_empty(inputHexString) || !string_is_hex((const int8_t *)(inputHexString))) ||
+        (string_is_empty(keyHexString) || !string_is_hex((const int8_t *)(keyHexString)))) {
+        debug_sendToFileStream(DEBUG_LEVEL_ON_SECURITY_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, NULL, NULL);
         return false;
     }
 
     uint8_t inputByteArray[16] = {0};
     size_t inputByteArrayLength = string_convert_hexstring_to_uint8array(inputByteArray, ARRAY_LENGTH(inputByteArray), inputHexString);
     if (inputByteArrayLength < 16) {
-        debug_sendToFileStream(DEBUG_LEVEL_ON_SECURITY_VALUE, __FILE__, __FUNCTION__, __LINE__, NULL, NULL);
+        debug_sendToFileStream(DEBUG_LEVEL_ON_SECURITY_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, NULL, NULL);
         return false;
     }
 
     uint8_t keyByteArray[16] = {0};
     size_t keyByteArrayLength = string_convert_hexstring_to_uint8array(keyByteArray, ARRAY_LENGTH(keyByteArray), keyHexString);
     if (keyByteArrayLength < 16) {
-        debug_sendToFileStream(DEBUG_LEVEL_ON_SECURITY_VALUE, __FILE__, __FUNCTION__, __LINE__, NULL, NULL);
+        debug_sendToFileStream(DEBUG_LEVEL_ON_SECURITY_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, NULL, NULL);
         return false;
     }
 
     uint8_t outputByteArray[16] = {0};
     size_t outputByteArrayLength = 0;
     if (!tripleDes_cryptoByteArray(outputByteArray, ARRAY_LENGTH(outputByteArray), inputByteArray, inputByteArrayLength, keyByteArray, keyByteArrayLength, isCryptoModeEncrypting)) {
-        debug_sendToFileStream(DEBUG_LEVEL_ON_SECURITY_VALUE, __FILE__, __FUNCTION__, __LINE__, NULL, NULL);
+        debug_sendToFileStream(DEBUG_LEVEL_ON_SECURITY_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, NULL, NULL);
         return false;
     }
     memset(outputHexString, 0, outputHexStringTotalCapacity);
     size_t outputCipherTextHexStringLength = uint8array_to_hexstring(outputHexString, outputHexStringTotalCapacity, outputByteArray, ARRAY_LENGTH(outputByteArray));
     if (outputCipherTextHexStringLength < (2 * 16)) {
-        debug_sendToFileStream(DEBUG_LEVEL_ON_SECURITY_VALUE, __FILE__, __FUNCTION__, __LINE__, NULL, NULL);
+        debug_sendToFileStream(DEBUG_LEVEL_ON_SECURITY_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, NULL, NULL);
         return false;
     }
-    debug_sendToFileStream(DEBUG_LEVEL_ON_SECURITY_VALUE, __FILE__, __FUNCTION__, __LINE__, NULL, NULL);
+    debug_sendToFileStream(DEBUG_LEVEL_ON_SECURITY_VALUE, (int8_t *)(__FILE__), (const int8_t *)(__FUNCTION__), __LINE__, NULL, NULL);
     return true;
 }
 bool tripleDes_encrypteHexString(uint8_t* outputCipherTextHexString, size_t outputCipherTextHexStringTotalCapacity, uint8_t* inputPlainTextHexString, uint8_t* keyHexString) {

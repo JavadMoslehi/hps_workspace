@@ -26,10 +26,10 @@ void common_HexStringToBinary(char* input, char* output, int inputlength) {
 //==========================================================================================================================================================================
 const uint8_t _BeforeChasban[] = {"\xD8\xA8\xD9\xBE\xD8\xAA\xD8\xAB\xD8\xAC\xDA\x86\xD8\xAD\xD8\xAE\xD8\xB3\xD8\xB4\xD8\xB5\xD8\xB6\xD8\xB7\xD8\xB8\xD8\xB9\xD8\xBA\xD9\x81\xD9\x82\xDA\xA9\xDA\xAF\xD9\x84\xD9\x85\xD9\x86\xD9\x87\xDB\x8C\xD8\xA6\0"};
 static uint8_t _CharIsInBeforeChasban(uint8_t* _Char) {
-    if (!strlen((uint8_t*)_Char))
+    if (!strlen((const char *)((uint8_t*)_Char)))
         return 0;
 
-    if (strstr(_BeforeChasban, (const uint8_t*)_Char))
+    if (strstr((const char *)(_BeforeChasban), (const char *)((const uint8_t*)_Char)))
         return 1;
 
     return 0;
@@ -43,10 +43,10 @@ static uint8_t _CharIsInBeforeChasban(uint8_t* _Char) {
 //==========================================================================================================================================================================
 const uint8_t _AfterChasban[] = {"\xD8\xA7\xD8\xA8\xD9\xBE\xD8\xAA\xD8\xAB\xD8\xAC\xDA\x86\xD8\xAD\xD8\xAE\xD8\xB3\xD8\xB4\xD8\xB5\xD8\xB6\xD8\xB7\xD8\xB8\xD8\xB9\xD8\xBA\xD9\x81\xD9\x82\xDA\xA9\xDA\xAF\xD9\x84\xD9\x85\xD9\x86\xD9\x87\xDB\x8C\xD8\xA6\xD8\xAF\xD8\xB0\xD8\xB1\xD8\xB2\xDA\x98\xD9\x88\0"};
 static uint8_t _CharIsInAfterChasban(uint8_t* _Char) {
-    if (!strlen((uint8_t*)_Char))
+    if (!strlen((const char *)((uint8_t*)_Char)))
         return (0);
 
-    if (strstr(_AfterChasban, (const uint8_t*)_Char))
+    if (strstr((const char *)(_AfterChasban), (const char *)((const uint8_t*)_Char)))
         return (1);
     else
         return (0);
@@ -142,7 +142,7 @@ uint8_t* encoding_utf8ToIranSystem(uint8_t* outputIranSyatemString, size_t outpu
         uint8_t _ThisChar[2 + 1] = {0};
         _GetThisChar(inputUtf8String, i, _ThisChar);
         //------------------------------------------------------------------------------------------------
-        if (strlen((uint8_t*)_ThisChar) == 1) {
+        if (strlen((const char *)((uint8_t*)_ThisChar)) == 1) {
             outputIranSyatemString[outputIranSyatemStringIndex - 1] = _ThisChar[0];
             continue;
         }
@@ -150,7 +150,7 @@ uint8_t* encoding_utf8ToIranSystem(uint8_t* outputIranSyatemString, size_t outpu
         uint8_t _BeforeChar[2 + 1] = {0};
         uint8_t _AfterChar[2 + 1] = {0};
         _GetBeforeChar(inputUtf8String, i, _BeforeChar);
-        if (strlen((uint8_t*)_ThisChar) == 1) {
+        if (strlen((const char *)((uint8_t*)_ThisChar)) == 1) {
             _GetAfterChar(inputUtf8String, i, _AfterChar);
         } else {
             _GetAfterChar(inputUtf8String, i + 1, _AfterChar);
@@ -159,135 +159,135 @@ uint8_t* encoding_utf8ToIranSystem(uint8_t* outputIranSyatemString, size_t outpu
         bool _BeGhabliMichasbe = _CharIsInBeforeChasban(_BeforeChar);
         bool _BeBaediMichasbe = _CharIsInAfterChasban(_AfterChar);
         //------------------------------------------------------------------------------------------------
-        if (strlen((uint8_t*)_ThisChar) == 2) {
+        if (strlen((const char *)((uint8_t*)_ThisChar)) == 2) {
             i++;
         }
         //------------------------------------------------------------------------------------------------
         {
-            if (strcmp(((uint8_t*)_ThisChar), "\xD8\xA2") == 0) {  // آ
+            if (strcmp((const char *)(((uint8_t*)_ThisChar)), "\xD8\xA2") == 0) {  // آ
                 outputIranSyatemString[outputIranSyatemStringIndex - 1] = 0x8D;
                 continue;
             }
-            if (strcmp(((uint8_t*)_ThisChar), "\xD8\xA7") == 0) {  // ا
+            if (strcmp((const char *)(((uint8_t*)_ThisChar)), "\xD8\xA7") == 0) {  // ا
                 if (_BeGhabliMichasbe)
                     outputIranSyatemString[outputIranSyatemStringIndex - 1] = 0x91;
                 else
                     outputIranSyatemString[outputIranSyatemStringIndex - 1] = 0x90;
                 continue;
             }
-            if (strcmp(((uint8_t*)_ThisChar), "\xd8\xa8") == 0) {  // ب
+            if (strcmp((const char *)(((uint8_t*)_ThisChar)), "\xd8\xa8") == 0) {  // ب
                 if (_BeBaediMichasbe)
                     outputIranSyatemString[outputIranSyatemStringIndex - 1] = 0x93;
                 else
                     outputIranSyatemString[outputIranSyatemStringIndex - 1] = 0x92;
                 continue;
             }
-            if (strcmp(((uint8_t*)_ThisChar), "\xd9\xbe") == 0) {  // پ
+            if (strcmp((const char *)(((uint8_t*)_ThisChar)), "\xd9\xbe") == 0) {  // پ
                 if (_BeBaediMichasbe)
                     outputIranSyatemString[outputIranSyatemStringIndex - 1] = 0x95;
                 else
                     outputIranSyatemString[outputIranSyatemStringIndex - 1] = 0x94;
                 continue;
             }
-            if (strcmp(((uint8_t*)_ThisChar), "\xd8\xaa") == 0) {  // ت
+            if (strcmp((const char *)(((uint8_t*)_ThisChar)), "\xd8\xaa") == 0) {  // ت
                 if (_BeBaediMichasbe)
                     outputIranSyatemString[outputIranSyatemStringIndex - 1] = 0x97;
                 else
                     outputIranSyatemString[outputIranSyatemStringIndex - 1] = 0x96;
                 continue;
             }
-            if (strcmp(((uint8_t*)_ThisChar), "\xd8\xab") == 0) {  // ث
+            if (strcmp((const char *)(((uint8_t*)_ThisChar)), "\xd8\xab") == 0) {  // ث
                 if (_BeBaediMichasbe)
                     outputIranSyatemString[outputIranSyatemStringIndex - 1] = 0x99;
                 else
                     outputIranSyatemString[outputIranSyatemStringIndex - 1] = 0x98;
                 continue;
             }
-            if (strcmp(((uint8_t*)_ThisChar), "\xd8\xac") == 0) {  // ج
+            if (strcmp((const char *)(((uint8_t*)_ThisChar)), "\xd8\xac") == 0) {  // ج
                 if (_BeBaediMichasbe)
                     outputIranSyatemString[outputIranSyatemStringIndex - 1] = 0x9B;
                 else
                     outputIranSyatemString[outputIranSyatemStringIndex - 1] = 0x9A;
                 continue;
             }
-            if (strcmp(((uint8_t*)_ThisChar), "\xda\x86") == 0) {  // چ
+            if (strcmp((const char *)(((uint8_t*)_ThisChar)), "\xda\x86") == 0) {  // چ
                 if (_BeBaediMichasbe)
                     outputIranSyatemString[outputIranSyatemStringIndex - 1] = 0x9D;
                 else
                     outputIranSyatemString[outputIranSyatemStringIndex - 1] = 0x9C;
                 continue;
             }
-            if (strcmp(((uint8_t*)_ThisChar), "\xd8\xad") == 0) {  // ح
+            if (strcmp((const char *)(((uint8_t*)_ThisChar)), "\xd8\xad") == 0) {  // ح
                 if (_BeBaediMichasbe)
                     outputIranSyatemString[outputIranSyatemStringIndex - 1] = 0x9F;
                 else
                     outputIranSyatemString[outputIranSyatemStringIndex - 1] = 0x9E;
                 continue;
             }
-            if (strcmp(((uint8_t*)_ThisChar), "\xd8\xae") == 0) {  // خ
+            if (strcmp((const char *)(((uint8_t*)_ThisChar)), "\xd8\xae") == 0) {  // خ
                 if (_BeBaediMichasbe)
                     outputIranSyatemString[outputIranSyatemStringIndex - 1] = 0xA1;
                 else
                     outputIranSyatemString[outputIranSyatemStringIndex - 1] = 0xA0;
                 continue;
             }
-            if (strcmp(((uint8_t*)_ThisChar), "\xd8\xaf") == 0) {  // د
+            if (strcmp((const char *)(((uint8_t*)_ThisChar)), "\xd8\xaf") == 0) {  // د
                 outputIranSyatemString[outputIranSyatemStringIndex - 1] = 0xA2;
                 continue;
             }
-            if (strcmp(((uint8_t*)_ThisChar), "\xd8\xb0") == 0) {  // ذ
+            if (strcmp((const char *)(((uint8_t*)_ThisChar)), "\xd8\xb0") == 0) {  // ذ
                 outputIranSyatemString[outputIranSyatemStringIndex - 1] = 0xA3;
                 continue;
             }
-            if (strcmp(((uint8_t*)_ThisChar), "\xd8\xb1") == 0) {  // ر
+            if (strcmp((const char *)(((uint8_t*)_ThisChar)), "\xd8\xb1") == 0) {  // ر
                 outputIranSyatemString[outputIranSyatemStringIndex - 1] = 0xA4;
                 continue;
             }
-            if (strcmp(((uint8_t*)_ThisChar), "\xd8\xb2") == 0) {  // ز
+            if (strcmp((const char *)(((uint8_t*)_ThisChar)), "\xd8\xb2") == 0) {  // ز
                 outputIranSyatemString[outputIranSyatemStringIndex - 1] = 0xA5;
                 continue;
             }
-            if (strcmp(((uint8_t*)_ThisChar), "\xda\x98") == 0) {  // ژ
+            if (strcmp((const char *)(((uint8_t*)_ThisChar)), "\xda\x98") == 0) {  // ژ
                 outputIranSyatemString[outputIranSyatemStringIndex - 1] = 0xA6;
                 continue;
             }
-            if (strcmp(((uint8_t*)_ThisChar), "\xd8\xb3") == 0) {  // س
+            if (strcmp((const char *)(((uint8_t*)_ThisChar)), "\xd8\xb3") == 0) {  // س
                 if (_BeBaediMichasbe)
                     outputIranSyatemString[outputIranSyatemStringIndex - 1] = 0xA8;
                 else
                     outputIranSyatemString[outputIranSyatemStringIndex - 1] = 0xA7;
                 continue;
             }
-            if (strcmp(((uint8_t*)_ThisChar), "\xd8\xb4") == 0) {  // ش
+            if (strcmp((const char *)(((uint8_t*)_ThisChar)), "\xd8\xb4") == 0) {  // ش
                 if (_BeBaediMichasbe)
                     outputIranSyatemString[outputIranSyatemStringIndex - 1] = 0xAA;
                 else
                     outputIranSyatemString[outputIranSyatemStringIndex - 1] = 0xA9;
                 continue;
             }
-            if (strcmp(((uint8_t*)_ThisChar), "\xd8\xb5") == 0) {  // ص
+            if (strcmp((const char *)(((uint8_t*)_ThisChar)), "\xd8\xb5") == 0) {  // ص
                 if (_BeBaediMichasbe)
                     outputIranSyatemString[outputIranSyatemStringIndex - 1] = 0xAC;
                 else
                     outputIranSyatemString[outputIranSyatemStringIndex - 1] = 0xAB;
                 continue;
             }
-            if (strcmp(((uint8_t*)_ThisChar), "\xd8\xb6") == 0) {  // ض
+            if (strcmp((const char *)(((uint8_t*)_ThisChar)), "\xd8\xb6") == 0) {  // ض
                 if (_BeBaediMichasbe)
                     outputIranSyatemString[outputIranSyatemStringIndex - 1] = 0xAE;
                 else
                     outputIranSyatemString[outputIranSyatemStringIndex - 1] = 0xAD;
                 continue;
             }
-            if (strcmp(((uint8_t*)_ThisChar), "\xd8\xb7") == 0) {  // ط
+            if (strcmp((const char *)(((uint8_t*)_ThisChar)), "\xd8\xb7") == 0) {  // ط
                 outputIranSyatemString[outputIranSyatemStringIndex - 1] = 0xAF;
                 continue;
             }
-            if (strcmp(((uint8_t*)_ThisChar), "\xd8\xb8") == 0) {  // ظ
+            if (strcmp((const char *)(((uint8_t*)_ThisChar)), "\xd8\xb8") == 0) {  // ظ
                 outputIranSyatemString[outputIranSyatemStringIndex - 1] = 0xE0;
                 continue;
             }
-            if (strcmp(((uint8_t*)_ThisChar), "\xd8\xb9") == 0) {  // ع
+            if (strcmp((const char *)(((uint8_t*)_ThisChar)), "\xd8\xb9") == 0) {  // ع
                 if (!_BeGhabliMichasbe && _BeBaediMichasbe)
                     outputIranSyatemString[outputIranSyatemStringIndex - 1] = 0xE4;
                 if (_BeGhabliMichasbe && _BeBaediMichasbe)
@@ -298,7 +298,7 @@ uint8_t* encoding_utf8ToIranSystem(uint8_t* outputIranSyatemString, size_t outpu
                     outputIranSyatemString[outputIranSyatemStringIndex - 1] = 0xE1;
                 continue;
             }
-            if (strcmp(((uint8_t*)_ThisChar), "\xd8\xba") == 0) {  // غ
+            if (strcmp((const char *)(((uint8_t*)_ThisChar)), "\xd8\xba") == 0) {  // غ
                 if (!_BeGhabliMichasbe && _BeBaediMichasbe)
                     outputIranSyatemString[outputIranSyatemStringIndex - 1] = 0xE8;
                 if (_BeGhabliMichasbe && _BeBaediMichasbe)
@@ -309,60 +309,60 @@ uint8_t* encoding_utf8ToIranSystem(uint8_t* outputIranSyatemString, size_t outpu
                     outputIranSyatemString[outputIranSyatemStringIndex - 1] = 0xE5;
                 continue;
             }
-            if (strcmp(((uint8_t*)_ThisChar), "\xd9\x81") == 0) {  // ف
+            if (strcmp((const char *)(((uint8_t*)_ThisChar)), "\xd9\x81") == 0) {  // ف
                 if (_BeBaediMichasbe)
                     outputIranSyatemString[outputIranSyatemStringIndex - 1] = 0xEA;
                 else
                     outputIranSyatemString[outputIranSyatemStringIndex - 1] = 0xE9;
                 continue;
             }
-            if (strcmp(((uint8_t*)_ThisChar), "\xd9\x82") == 0) {  // ق
+            if (strcmp((const char *)(((uint8_t*)_ThisChar)), "\xd9\x82") == 0) {  // ق
                 if (_BeBaediMichasbe)
                     outputIranSyatemString[outputIranSyatemStringIndex - 1] = 0xEC;
                 else
                     outputIranSyatemString[outputIranSyatemStringIndex - 1] = 0xEB;
                 continue;
             }
-            if (strcmp(((uint8_t*)_ThisChar), "\xda\xa9") == 0) {  // ک
+            if (strcmp((const char *)(((uint8_t*)_ThisChar)), "\xda\xa9") == 0) {  // ک
                 if (_BeBaediMichasbe)
                     outputIranSyatemString[outputIranSyatemStringIndex - 1] = 0xEE;
                 else
                     outputIranSyatemString[outputIranSyatemStringIndex - 1] = 0xED;
                 continue;
             }
-            if (strcmp(((uint8_t*)_ThisChar), "\xda\xaf") == 0) {  // گ
+            if (strcmp((const char *)(((uint8_t*)_ThisChar)), "\xda\xaf") == 0) {  // گ
                 if (_BeBaediMichasbe)
                     outputIranSyatemString[outputIranSyatemStringIndex - 1] = 0xF0;
                 else
                     outputIranSyatemString[outputIranSyatemStringIndex - 1] = 0xEF;
                 continue;
             }
-            if (strcmp(((uint8_t*)_ThisChar), "\xd9\x84") == 0) {  // ل
+            if (strcmp((const char *)(((uint8_t*)_ThisChar)), "\xd9\x84") == 0) {  // ل
                 if (_BeBaediMichasbe)
                     outputIranSyatemString[outputIranSyatemStringIndex - 1] = 0xF3;
                 else
                     outputIranSyatemString[outputIranSyatemStringIndex - 1] = 0xF1;
                 continue;
             }
-            if (strcmp(((uint8_t*)_ThisChar), "\xd9\x85") == 0) {  // م
+            if (strcmp((const char *)(((uint8_t*)_ThisChar)), "\xd9\x85") == 0) {  // م
                 if (_BeBaediMichasbe)
                     outputIranSyatemString[outputIranSyatemStringIndex - 1] = 0xF5;
                 else
                     outputIranSyatemString[outputIranSyatemStringIndex - 1] = 0xF4;
                 continue;
             }
-            if (strcmp(((uint8_t*)_ThisChar), "\xd9\x86") == 0) {  // ن
+            if (strcmp((const char *)(((uint8_t*)_ThisChar)), "\xd9\x86") == 0) {  // ن
                 if (_BeBaediMichasbe)
                     outputIranSyatemString[outputIranSyatemStringIndex - 1] = 0xF7;
                 else
                     outputIranSyatemString[outputIranSyatemStringIndex - 1] = 0xF6;
                 continue;
             }
-            if (strcmp(((uint8_t*)_ThisChar), "\xd9\x88") == 0) {  // و
+            if (strcmp((const char *)(((uint8_t*)_ThisChar)), "\xd9\x88") == 0) {  // و
                 outputIranSyatemString[outputIranSyatemStringIndex - 1] = 0xF8;
                 continue;
             }
-            if (strcmp(((uint8_t*)_ThisChar), "\xd9\x87") == 0) {  // ه
+            if (strcmp((const char *)(((uint8_t*)_ThisChar)), "\xd9\x87") == 0) {  // ه
                 if (!_BeGhabliMichasbe && _BeBaediMichasbe)
                     outputIranSyatemString[outputIranSyatemStringIndex - 1] = 0xFB;
                 if (_BeGhabliMichasbe && _BeBaediMichasbe)
@@ -373,7 +373,7 @@ uint8_t* encoding_utf8ToIranSystem(uint8_t* outputIranSyatemString, size_t outpu
                     outputIranSyatemString[outputIranSyatemStringIndex - 1] = 0xF9;
                 continue;
             }
-            if (strcmp(((uint8_t*)_ThisChar), "\xdb\x8c") == 0) {  // ی
+            if (strcmp((const char *)(((uint8_t*)_ThisChar)), "\xdb\x8c") == 0) {  // ی
                 if (!_BeGhabliMichasbe && _BeBaediMichasbe)
                     outputIranSyatemString[outputIranSyatemStringIndex - 1] = 0xFE;
                 if (_BeGhabliMichasbe && _BeBaediMichasbe)
@@ -384,7 +384,7 @@ uint8_t* encoding_utf8ToIranSystem(uint8_t* outputIranSyatemString, size_t outpu
                     outputIranSyatemString[outputIranSyatemStringIndex - 1] = 0xFD;
                 continue;
             }
-            if (strcmp(((uint8_t*)_ThisChar), "\xdb\x8c") == 0) {  // ی
+            if (strcmp((const char *)(((uint8_t*)_ThisChar)), "\xdb\x8c") == 0) {  // ی
                 if (!_BeGhabliMichasbe && _BeBaediMichasbe)
                     outputIranSyatemString[outputIranSyatemStringIndex - 1] = 0x8E;
                 if (_BeGhabliMichasbe && _BeBaediMichasbe)
@@ -395,60 +395,60 @@ uint8_t* encoding_utf8ToIranSystem(uint8_t* outputIranSyatemString, size_t outpu
                     outputIranSyatemString[outputIranSyatemStringIndex - 1] = 0xC7;
                 continue;
             }
-            if (strcmp(((uint8_t*)_ThisChar), "\xd8\x8c") == 0) {  // ،
+            if (strcmp((const char *)(((uint8_t*)_ThisChar)), "\xd8\x8c") == 0) {  // ،
                 outputIranSyatemString[outputIranSyatemStringIndex - 1] = 0x8A;
                 continue;
             }
-            if (strcmp(((uint8_t*)_ThisChar), "\xd8\xa1") == 0) {  // ء
+            if (strcmp((const char *)(((uint8_t*)_ThisChar)), "\xd8\xa1") == 0) {  // ء
                 outputIranSyatemString[outputIranSyatemStringIndex - 1] = 0x8F;
                 continue;
             }
-            if (strcmp(((uint8_t*)_ThisChar), "\xd8\x9f") == 0) {  // ؟
+            if (strcmp((const char *)(((uint8_t*)_ThisChar)), "\xd8\x9f") == 0) {  // ؟
                 outputIranSyatemString[outputIranSyatemStringIndex - 1] = 0x8C;
                 continue;
             }
-            if (strcmp(((uint8_t*)_ThisChar), "\xd8\x9b") == 0) {  //:
+            if (strcmp((const char *)(((uint8_t*)_ThisChar)), "\xd8\x9b") == 0) {  //:
                 outputIranSyatemString[outputIranSyatemStringIndex - 1] = ';';
                 continue;
             }
             //==============for numbers==============
-            if (strcmp((uint8_t*)_ThisChar, "\xDB\xB0") == 0) {  // 0
+            if (strcmp((const char *)((uint8_t*)_ThisChar), "\xDB\xB0") == 0) {  // 0
                 outputIranSyatemString[outputIranSyatemStringIndex - 1] = 0x80;
                 continue;
             }
-            if (strcmp((uint8_t*)_ThisChar, "\xDB\xB1") == 0) {  // 1
+            if (strcmp((const char *)((uint8_t*)_ThisChar), "\xDB\xB1") == 0) {  // 1
                 outputIranSyatemString[outputIranSyatemStringIndex - 1] = 0x81;
                 continue;
             }
-            if (strcmp((uint8_t*)_ThisChar, "\xDB\xB2") == 0) {  // 2
+            if (strcmp((const char *)((uint8_t*)_ThisChar), "\xDB\xB2") == 0) {  // 2
                 outputIranSyatemString[outputIranSyatemStringIndex - 1] = 0x82;
                 continue;
             }
-            if (strcmp((uint8_t*)_ThisChar, "\xDB\xB3") == 0) {  // 3
+            if (strcmp((const char *)((uint8_t*)_ThisChar), "\xDB\xB3") == 0) {  // 3
                 outputIranSyatemString[outputIranSyatemStringIndex - 1] = 0x83;
                 continue;
             }
-            if (strcmp((uint8_t*)_ThisChar, "\xDB\xB4") == 0) {  // 4
+            if (strcmp((const char *)((uint8_t*)_ThisChar), "\xDB\xB4") == 0) {  // 4
                 outputIranSyatemString[outputIranSyatemStringIndex - 1] = 0x84;
                 continue;
             }
-            if (strcmp((uint8_t*)_ThisChar, "\xDB\xB5") == 0) {  // 5
+            if (strcmp((const char *)((uint8_t*)_ThisChar), "\xDB\xB5") == 0) {  // 5
                 outputIranSyatemString[outputIranSyatemStringIndex - 1] = 0x85;
                 continue;
             }
-            if (strcmp((uint8_t*)_ThisChar, "\xDB\xB6") == 0) {  // 6
+            if (strcmp((const char *)((uint8_t*)_ThisChar), "\xDB\xB6") == 0) {  // 6
                 outputIranSyatemString[outputIranSyatemStringIndex - 1] = 0x86;
                 continue;
             }
-            if (strcmp((uint8_t*)_ThisChar, "\xDB\xB7") == 0) {  // 7
+            if (strcmp((const char *)((uint8_t*)_ThisChar), "\xDB\xB7") == 0) {  // 7
                 outputIranSyatemString[outputIranSyatemStringIndex - 1] = 0x87;
                 continue;
             }
-            if (strcmp((uint8_t*)_ThisChar, "\xDB\xB8") == 0) {  // 8
+            if (strcmp((const char *)((uint8_t*)_ThisChar), "\xDB\xB8") == 0) {  // 8
                 outputIranSyatemString[outputIranSyatemStringIndex - 1] = 0x88;
                 continue;
             }
-            if (strcmp((uint8_t*)_ThisChar, "\xDB\xB9") == 0) {  // 9
+            if (strcmp((const char *)((uint8_t*)_ThisChar), "\xDB\xB9") == 0) {  // 9
                 outputIranSyatemString[outputIranSyatemStringIndex - 1] = 0x89;
                 continue;
             }

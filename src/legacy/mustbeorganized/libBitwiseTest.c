@@ -102,20 +102,20 @@ void bitwise_uint8Array_setBit_demo4() {
             if (result < 0) {
                 fprintf(stdout, "Error\n");
             } else {
-                fprintf(stdout, "%d, %s\n", result, string_boolalpha((bool)result));
+                fprintf(stdout, "%lld, %s\n", (long long)(result), string_boolalpha((bool)result));
             }
         }
         fprintf(stdout, "--------------------------------------------\n");
         // for (size_t i = 0; i <= ARRAY_LENGTH(bitFields) - 1; i++) {
         for (size_t i = 1; i <= 128; i++) {
-            fprintf(stdout, "bit number: %d, ", i);
+            fprintf(stdout, "bit number: %zu, ", i);
             // fprintf(stdout, "i: %d, bitFields[i]: %d\n", i, bitFields[i]);
             // result = bitwise_uint8Array_getBit(bitMap, ARRAY_LENGTH(bitMap), BIT_WISE_BIT_NUMBER(bitFields[i]));
             result = bitwise_uint8Array_getBit(bitMap, ARRAY_LENGTH(bitMap), BIT_WISE_BIT_NUMBER(i));
             if (result < 0) {
                 fprintf(stdout, "Error\n");
             } else {
-                fprintf(stdout, "%d, %s\n", result, string_boolalpha((bool)result));
+                fprintf(stdout, "%lld, %s\n", (long long)(result), string_boolalpha((bool)result));
             }
         }
         fprintf(stdout, "--------------------------------------------\n");
@@ -125,14 +125,14 @@ void bitwise_uint8Array_setBit_demo4() {
         //unsignedCharArray_writeAsHexadecimal(stdout, bitMap, ARRAY_LENGTH(bitMap));
         fprintf(stdout, "--------------------------------------------\n");
         for (size_t i = 1; i <= 128; i++) {
-            fprintf(stdout, "bit number: %d, ", i);
+            fprintf(stdout, "bit number: %zu, ", i);
             // fprintf(stdout, "i: %d, bitFields[i]: %d\n", i, bitFields[i]);
             // result = bitwise_uint8Array_getBit(bitMap, ARRAY_LENGTH(bitMap), BIT_WISE_BIT_NUMBER(bitFields[i]));
             result = bitwise_uint8Array_getBit(bitMap, ARRAY_LENGTH(bitMap), BIT_WISE_BIT_NUMBER(i));
             if (result < 0) {
                 fprintf(stdout, "Error\n");
             } else {
-                fprintf(stdout, "%d, %s\n", result, string_boolalpha((bool)result));
+                fprintf(stdout, "%lld, %s\n", (long long)(result), string_boolalpha((bool)result));
             }
         }
 }
